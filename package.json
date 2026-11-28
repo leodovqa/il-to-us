@@ -1,6 +1,6 @@
 {
   "name": "israel-usa-relocation-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Data-driven Israeli family relocation hub to the USA with SQLite backend",
   "scripts": {
     "seed": "node server/db/init.js",
