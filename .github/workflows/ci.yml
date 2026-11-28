@@ -49,3 +49,18 @@ jobs:
 
       - name: Build Static Bundle (client/dist)
         run: npm run build
+
+      - name: Upload Cloudflare Worker Preview (PR) / Deploy (main)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set; skipping GitHub-triggered Wrangler upload (enable Branch control in Cloudflare Dashboard for native PR builds)."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx --yes wrangler versions upload --preview-alias "pr-${{ github.event.pull_request.number }}"
+          else
+            npx --yes wrangler deploy
+          fi
