@@ -2,6 +2,9 @@ node_modules/
 client/node_modules/
 client/dist/
 server/db/*.db
+.env
+.env.*
+data/
 .DS_Store
 *.log
 data-audit-report.html
