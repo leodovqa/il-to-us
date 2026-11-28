@@ -31,3 +31,21 @@ jobs:
 
       - name: Run 7-Door + 5-Traps + 5-Docs Pre-Launch Gate
         run: python scripts/audit_prelaunch.py . --mode launch
+
+  static_build:
+    name: JS Compilation & Cloudflare Pages Static Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm ci && npm --prefix client ci
+
+      - name: Build Static Bundle (client/dist)
+        run: npm run build
