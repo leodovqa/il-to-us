@@ -8,9 +8,12 @@ import json, os, re, subprocess, sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-IMOH_VER = Path(r"D:\IMOH\scripts\check_version.py")
-if IMOH_VER.exists():
-    raise SystemExit(subprocess.run([sys.executable, str(IMOH_VER), "--repo", str(REPO_ROOT)]).returncode)
+import os
+IMOH_CANDIDATES = [Path(p) for p in (os.environ.get("IMOH_ROOT", ""), r"E:\Leo\imoh", r"D:\IMOH", r"D:\imoh") if p]
+for _cand in IMOH_CANDIDATES:
+    IMOH_VER = _cand / "scripts" / "check_version.py"
+    if IMOH_VER.exists():
+        raise SystemExit(subprocess.run([sys.executable, str(IMOH_VER), "--repo", str(REPO_ROOT)]).returncode)
 
 v = json.loads((REPO_ROOT / "version.json").read_text(encoding="utf-8"))
 pkg = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
