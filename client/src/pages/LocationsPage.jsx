@@ -16,17 +16,18 @@ import {
   Table2,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { calcStateLocalTax, USD_ILS_RATE } from '../utils/tax2026';
 
 export default function LocationsPage() {
   const [data, setData] = useState(null);
   const [selectedSlugs, setSelectedSlugs] = useState([]);
-  const [baselineSlug, setBaselineSlug] = useState('dallas');
+  const [baselineSlug, setBaselineSlug] = useState('cranberry-township');
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'cards'
   const [sortBy, setSortBy] = useState('monthly'); // 'monthly' | 'rent' | 'tax' | 'runway' | 'fema'
   const [sortDir, setSortDir] = useState('asc');
   const [expandedSlug, setExpandedSlug] = useState(null);
-  const [salaryUsd, setSalaryUsd] = useState(100000);
-  const [capitalUsd, setCapitalUsd] = useState(151500);
+  const [salaryUsd, setSalaryUsd] = useState(120000);
+  const [capitalUsd, setCapitalUsd] = useState(150150);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,15 +40,19 @@ export default function LocationsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const femaRank = (level) => {
+  const femaRank = (level, tier) => {
+    if (tier === 'high_reference') return 5;
     if (level.includes('Very Low')) return 1;
-    if (level.includes('Relatively Low')) return 2;
+    if (level.includes('נמוך יחסית') || level.includes('Relatively Low')) return 2;
+    if (level.includes('נמוך-בינוני')) return 2.5;
     if (level.includes('Relatively Moderate') || level.includes('בינוני')) return 3;
     if (level.includes('Relatively High')) return 4;
     return 5;
   };
 
-  const setupCostAvg = 59000;
+  const setupCostAvg = data?.landingBudgetTotals
+    ? Math.round((data.landingBudgetTotals.min + data.landingBudgetTotals.max) / 2)
+    : 49500;
   const remainingBuffer = Math.max(0, capitalUsd - setupCostAvg);
 
   const compared = useMemo(() => {
@@ -63,18 +68,18 @@ export default function LocationsPage() {
         va = (a.rent_min + a.rent_max) / 2;
         vb = (b.rent_min + b.rent_max) / 2;
       } else if (sortBy === 'tax') {
-        va = a.state_tax_pct;
-        vb = b.state_tax_pct;
+        va = calcStateLocalTax(salaryUsd, a.state_code, a.local_tax_pct || 0);
+        vb = calcStateLocalTax(salaryUsd, b.state_code, b.local_tax_pct || 0);
       } else if (sortBy === 'runway') {
         va = remainingBuffer / ((a.total_monthly_min + a.total_monthly_max) / 2);
         vb = remainingBuffer / ((b.total_monthly_min + b.total_monthly_max) / 2);
       } else if (sortBy === 'fema') {
-        va = femaRank(a.fema_risk_level);
-        vb = femaRank(b.fema_risk_level);
+        va = femaRank(a.fema_risk_level, a.weather_risk_tier);
+        vb = femaRank(b.fema_risk_level, b.weather_risk_tier);
       }
       return sortDir === 'asc' ? va - vb : vb - va;
     });
-  }, [data, selectedSlugs, sortBy, sortDir, remainingBuffer]);
+  }, [data, selectedSlugs, sortBy, sortDir, remainingBuffer, salaryUsd]);
 
   if (loading || !data) {
     return <div className="py-16 text-center text-slate-400">טוען נתוני ערים ופרברים...</div>;
@@ -84,8 +89,13 @@ export default function LocationsPage() {
   const baseline = locations.find((l) => l.slug === baselineSlug) || locations[0];
   const baseMonthlyAvg = Math.round((baseline.total_monthly_min + baseline.total_monthly_max) / 2);
   const baseRentAvg = Math.round((baseline.rent_min + baseline.rent_max) / 2);
-  const baseTaxAnnual = Math.round((salaryUsd * baseline.state_tax_pct) / 100);
+  const baseTaxAnnual = calcStateLocalTax(salaryUsd, baseline.state_code, baseline.local_tax_pct || 0);
   const baseRunway = Math.round((remainingBuffer / baseMonthlyAvg) * 10) / 10;
+
+  const lowFemaCount = locations.filter((l) => l.weather_risk_tier === 'low').length;
+  const safeWeatherCount = locations.filter((l) => l.weather_risk_tier !== 'high_reference').length;
+  const zeroTaxCount = locations.filter((l) => l.state_tax_pct === 0 && (l.local_tax_pct || 0) === 0).length;
+  const tier1Count = locations.filter((l) => l.tier === 1).length;
 
   const toggleCity = (slug) => {
     setSelectedSlugs((prev) => {
@@ -145,7 +155,7 @@ export default function LocationsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
             <Calculator size={18} />
-            <span>סימולטור שכר ($100K ברירת מחדל), הון עצמי ועיר בסיס להשוואה</span>
+            <span>סימולטור שכר (מס 2026 מדויק כולל ניכויים ו-EIT/RITA), הון עצמי ועיר בסיס</span>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
@@ -185,7 +195,7 @@ export default function LocationsPage() {
             <div className="flex justify-between text-sm">
               <span className="text-slate-300">הון עצמי התחלתי (ברירת מחדל 500K ₪):</span>
               <span className="font-bold text-white">
-                ${capitalUsd.toLocaleString()} (~₪{Math.round(capitalUsd * 3.3).toLocaleString()})
+                ${capitalUsd.toLocaleString()} (~₪{Math.round(capitalUsd * USD_ILS_RATE).toLocaleString()})
               </span>
             </div>
             <input
@@ -198,7 +208,7 @@ export default function LocationsPage() {
               className="w-full accent-emerald-400 cursor-pointer"
             />
             <div className="text-xs text-slate-400">
-              לאחר קיזוז ~$59,000 עלויות הקמה (2 רכבי CarMax, פיקדונות, ריהוט): נותרים{' '}
+              לאחר קיזוז ~${setupCostAvg.toLocaleString()} ממוצע עלויות הקמה (דינמי מה-DB: 1–2 רכבים, פיקדונות, ריהוט): נותרים{' '}
               <strong className="text-emerald-300">${remainingBuffer.toLocaleString()}</strong> למחיה שוטפת.
             </div>
           </div>
@@ -218,17 +228,35 @@ export default function LocationsPage() {
             </button>
             <button
               onClick={() =>
-                setSelectedSlugs(locations.filter((l) => l.fema_risk_level.includes('נמוך')).map((l) => l.slug))
+                setSelectedSlugs(locations.filter((l) => l.weather_risk_tier !== 'high_reference').map((l) => l.slug))
               }
               className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold cursor-pointer"
             >
-              FEMA נמוך בלבד (3)
+              ללא הוריקנים/טורנדו חריג ({safeWeatherCount})
+            </button>
+            <button
+              onClick={() =>
+                setSelectedSlugs(locations.filter((l) => l.weather_risk_tier === 'low').map((l) => l.slug))
+              }
+              className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-200 cursor-pointer"
+            >
+              סיכון נמוך בלבד ({lowFemaCount})
+            </button>
+            <button
+              onClick={() =>
+                setSelectedSlugs(
+                  locations.filter((l) => l.state_tax_pct === 0 && (l.local_tax_pct || 0) === 0).map((l) => l.slug)
+                )
+              }
+              className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 font-semibold cursor-pointer"
+            >
+              0% מס הכנסה ({zeroTaxCount})
             </button>
             <button
               onClick={() => setSelectedSlugs(locations.filter((l) => l.tier === 1).map((l) => l.slug))}
               className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer"
             >
-              יעדים ראשיים (3)
+              מובילים ({tier1Count})
             </button>
           </div>
 
@@ -329,7 +357,7 @@ export default function LocationsPage() {
                 {compared.map((loc) => {
                   const monthlyAvg = Math.round((loc.total_monthly_min + loc.total_monthly_max) / 2);
                   const rentAvg = Math.round((loc.rent_min + loc.rent_max) / 2);
-                  const taxAnnual = Math.round((salaryUsd * loc.state_tax_pct) / 100);
+                  const taxAnnual = calcStateLocalTax(salaryUsd, loc.state_code, loc.local_tax_pct || 0);
                   const runway = Math.round((remainingBuffer / monthlyAvg) * 10) / 10;
 
                   const monthlyDiff = formatDiff(monthlyAvg - baseMonthlyAvg, '$');
@@ -337,25 +365,35 @@ export default function LocationsPage() {
                   const taxDiff = formatDiff(taxAnnual - baseTaxAnnual, '$');
                   const runwayDiff = formatDiff(Math.round((runway - baseRunway) * 10) / 10, ' ח׳', true);
 
-                  const isLowRisk = loc.fema_risk_level.includes('נמוך');
-                  const isModRisk = loc.fema_risk_level.includes('בינוני');
+                  const isHighRef = loc.weather_risk_tier === 'high_reference';
+                  const isLowRisk = !isHighRef && loc.weather_risk_tier === 'low';
+                  const isModRisk = !isHighRef && !isLowRisk;
                   const isBase = loc.slug === baseline.slug;
                   const isExpanded = expandedSlug === loc.slug;
+                  const nomTaxLabel =
+                    (loc.local_tax_pct || 0) > 0
+                      ? `${loc.state_tax_pct}%+${loc.local_tax_pct}%`
+                      : `${loc.state_tax_pct}%`;
 
                   return (
                     <Fragment key={loc.slug}>
                       <tr
                         onClick={() => setExpandedSlug(isExpanded ? null : loc.slug)}
                         className={`cursor-pointer transition-colors ${
-                          isBase ? 'bg-blue-500/5 hover:bg-blue-500/10' : 'hover:bg-slate-800/40'
+                          isBase ? 'bg-blue-500/5 hover:bg-blue-500/10' : isHighRef ? 'bg-rose-950/15 hover:bg-rose-950/25' : 'hover:bg-slate-800/40'
                         }`}
                       >
                         <td className="py-3 px-3">
-                          <div className="font-bold text-white flex items-center gap-1.5">
+                          <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
                             <span>{loc.name_he.split('(')[0].trim()}</span>
                             {isBase && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
                                 בסיס
+                              </span>
+                            )}
+                            {isHighRef && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                סיכון אקלים גבוה
                               </span>
                             )}
                           </div>
@@ -382,7 +420,7 @@ export default function LocationsPage() {
 
                         <td className="py-3 px-3 whitespace-nowrap">
                           <div className="font-semibold text-slate-200">
-                            {loc.state_tax_pct}% (${taxAnnual.toLocaleString()}/שנה)
+                            {nomTaxLabel} (${taxAnnual.toLocaleString()}/שנה)
                           </div>
                           <span className={`inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded border ${taxDiff.cls}`}>
                             {taxDiff.text}
@@ -480,7 +518,8 @@ export default function LocationsPage() {
         /* Side-by-Side Diff Cards */
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {compared.map((loc) => {
-            const isLowRisk = loc.fema_risk_level.includes('נמוך');
+            const isHighRef = loc.weather_risk_tier === 'high_reference';
+            const isLowRisk = !isHighRef && loc.weather_risk_tier === 'low';
             return (
               <article
                 key={loc.slug}
@@ -514,7 +553,7 @@ export default function LocationsPage() {
                     </div>
                     <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
                       <div className="text-slate-400">מס הכנסה (מדינתי/מקומי)</div>
-                      <div className={`font-bold text-sm mt-0.5 ${loc.state_tax_pct === 0 ? 'text-emerald-400' : 'text-white'}`}>
+                      <div className={`font-bold text-sm mt-0.5 ${loc.state_tax_pct === 0 && (loc.local_tax_pct || 0) === 0 ? 'text-emerald-400' : 'text-white'}`}>
                         {loc.state_tax_label}
                       </div>
                     </div>
@@ -638,11 +677,18 @@ export default function LocationsPage() {
                 <td className="py-3 px-3 whitespace-nowrap">${totals.dMin.toLocaleString()}–${totals.dMax.toLocaleString()}</td>
                 <td className="py-3 px-3 whitespace-nowrap">${totals.aMin.toLocaleString()}–${totals.aMax.toLocaleString()}</td>
                 <td className="py-3 px-3 text-xs font-normal text-blue-200">
-                  לפני מס מדינתי: 0% בטקסס מול 4.99% בג׳ורג׳יה (~$375/חודש על $100K)
+                  לפני מס מדינתי: 0% בטקסס (הוריקנים/טורנדו!) מול 4.99% בג׳ורג׳יה (~$291/חודש על $100K לאחר ניכוי $30,000 לזוג ב-2026)
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-100 leading-relaxed">
+          <strong className="text-amber-300">למה פלורידה ופרנקלין/ברנטווד (טנסי) לא מופיעות בראש רשימת "החיים הבטוחים"?</strong>{' '}
+          <strong>פלורידה (0% מס):</strong> סיכון הוריקנים ישיר, הצפות חוף וביטוחי בית מהיקרים בארה״ב.{' '}
+          <strong>פרנקלין/ברנטווד, טנסי (0% מס + Vanderbilt T1D):</strong> מצוינות בחינוך ובטיחות, אך נמצאות ב-Dixie Alley (סופות טורנדו) עם חציון קניית בית יקר במיוחד (~$950K–$1.3M ב-2026).{' '}
+          החלופה הבטוחה ב-0% מס היא <strong>מרימאק/לונדונדרי, ניו המפשייר</strong> (0% מס הכנסה + 0% מס קנייה, ללא הוריקנים, ו-Boston Children's #4).
         </div>
       </section>
 

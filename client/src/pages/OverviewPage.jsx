@@ -39,9 +39,17 @@ export default function OverviewPage() {
     return <div className="p-6 bg-rose-950/60 text-rose-200 rounded-xl border border-rose-800">{error}</div>;
   }
 
-  const { profile, checklistStats, locationsSummary, counts } = data;
+  const { profile, checklistStats, locationsSummary, counts, landingBudgetTotals } = data;
   const totalTasks = checklistStats.reduce((acc, g) => acc + g.total, 0);
   const completedTasks = checklistStats.reduce((acc, g) => acc + (g.completed || 0), 0);
+  const setupMin = landingBudgetTotals?.min ?? 33500;
+  const setupMax = landingBudgetTotals?.max ?? 65500;
+  const remMin = Math.max(0, profile.capital_usd - setupMax);
+  const remMax = Math.max(0, profile.capital_usd - setupMin);
+  const minMonthly = Math.min(...locationsSummary.map((l) => l.total_monthly_max));
+  const maxMonthly = Math.max(...locationsSummary.map((l) => l.total_monthly_min));
+  const runwayLow = Math.max(0, Math.round(remMin / maxMonthly));
+  const runwayHigh = Math.max(0, Math.round(remMax / minMonthly));
 
   return (
     <div className="space-y-6">
@@ -51,14 +59,14 @@ export default function OverviewPage() {
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium">
               <Sparkles size={14} />
-              <span>נתונים משולבים ומאומתים (2023–2026) • {counts.sources} מקורות רשמיים ב-DB</span>
+              <span>נתונים מאומתים ומעודכנים (2026–2027) • {counts.sources} מקורות רשמיים ב-DB</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {profile.title}
             </h1>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              תמונת מצב מרוכזת למשפחה בת 4 נפשות: שילוב של מסלול הגירה חוקי (DV Lottery / L-1),
-              ניהול סוכרת סוג 1 בארה״ב, פריסת הון של 500,000 ₪, והשוואת יעדים עם סיכון נמוך וקהילה יהודית.
+              תמונת מצב מרוכזת ל-7 יעדי המשפחה: בתי ספר ותיכונים מצוינים, שוק הייטק ותעסוקה,
+              מס נמוך עד 0%, שכירות/קנייה למשפחה בת 4 נפשות, מרכז סוכרת סוג 1 (T1D), פשיעה נמוכה וללא הוריקנים/אסונות טבע.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -113,7 +121,7 @@ export default function OverviewPage() {
             ₪{profile.capital_ils.toLocaleString()} <span className="text-base font-semibold text-slate-400">(~${profile.capital_usd.toLocaleString()})</span>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            הקמה ראשונית: ~$47.5k–$70.5k • יתרת ביטחון: ~$81k–$104k (12–16 חודשי מחיה).
+            הקמה ראשונית (דינמי מה-DB): ~${(setupMin / 1000).toFixed(1)}k–${(setupMax / 1000).toFixed(1)}k • יתרת ביטחון: ~${(remMin / 1000).toFixed(1)}k–${(remMax / 1000).toFixed(1)}k ({runwayLow}–{runwayHigh} חודשי מחיה).
           </p>
         </div>
 
@@ -207,11 +215,20 @@ export default function OverviewPage() {
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 {locationsSummary.map((loc) => {
-                  const isLowRisk = loc.fema_risk_level.includes('נמוך');
+                  const isHighRef = loc.weather_risk_tier === 'high_reference';
+                  const isLowRisk = !isHighRef && (loc.weather_risk_tier === 'low' || loc.fema_risk_level.includes('נמוך'));
+                  const totalTaxPct = Math.round(((loc.state_tax_pct || 0) + (loc.local_tax_pct || 0)) * 100) / 100;
                   return (
-                    <tr key={loc.slug} className="hover:bg-slate-800/40 transition-colors">
+                    <tr key={loc.slug} className={`hover:bg-slate-800/40 transition-colors ${isHighRef ? 'opacity-80' : ''}`}>
                       <td className="py-3 px-2 font-semibold text-slate-100">
-                        {loc.name_he}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span>{loc.name_he}</span>
+                          {isHighRef && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                              להשוואה בלבד
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[11px] font-normal text-slate-400">{loc.state_he}</div>
                       </td>
                       <td className="py-3 px-2 font-medium text-slate-200 whitespace-nowrap">
@@ -220,12 +237,13 @@ export default function OverviewPage() {
                       <td className="py-3 px-2">
                         <span
                           className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${
-                            loc.state_tax_pct === 0
+                            totalTaxPct === 0
                               ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                               : 'bg-slate-800 text-slate-300 border border-slate-700'
                           }`}
                         >
-                          {loc.state_tax_pct}%
+                          {totalTaxPct}%
+                          {loc.local_tax_pct > 0 && <span className="opacity-70 text-[10px] mr-0.5">(משולב)</span>}
                         </span>
                       </td>
                       <td className="py-3 px-2">
@@ -233,9 +251,9 @@ export default function OverviewPage() {
                           className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${
                             isLowRisk
                               ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                              : loc.fema_risk_level.includes('בינוני')
-                                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                                : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                              : isHighRef
+                                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                           }`}
                         >
                           {loc.fema_risk_level.split('(')[0].trim()}

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { initDb } = require('./init');
 
-const db = initDb();
+const db = initDb({ force: true });
 const outDir = path.join(__dirname, '..', '..', 'client', 'public', 'data');
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -16,12 +16,15 @@ const checklistStats = db
   .all();
 const locationsSummary = db
   .prepare(
-    `SELECT slug, name_he, state_he, total_monthly_min, total_monthly_max, state_tax_pct, fema_risk_level, diabetes_hospital
+    `SELECT slug, name_he, state_he, state_code, total_monthly_min, total_monthly_max, state_tax_pct, local_tax_pct, weather_risk_tier, fema_risk_level, diabetes_hospital
      FROM locations ORDER BY total_monthly_min ASC`
   )
   .all();
 const sourcesCount = db.prepare('SELECT COUNT(*) AS count FROM official_sources').get().count;
 const storiesCount = db.prepare('SELECT COUNT(*) AS count FROM stories').get().count;
+const landingTotals = db
+  .prepare('SELECT SUM(amount_min_usd) AS min, SUM(amount_max_usd) AS max FROM landing_budget_items')
+  .get();
 
 fs.writeFileSync(
   path.join(outDir, 'overview.json'),
@@ -30,6 +33,7 @@ fs.writeFileSync(
       profile,
       checklistStats,
       locationsSummary,
+      landingBudgetTotals: { min: landingTotals.min || 0, max: landingTotals.max || 0 },
       counts: { sources: sourcesCount, stories: storiesCount, locations: locationsSummary.length },
     },
     null,
@@ -61,9 +65,21 @@ const locSources = db
     `SELECT * FROM official_sources WHERE category IN ('מאגרי נתונים רשמיים', 'אתרי ערים ו-Niche') ORDER BY id ASC`
   )
   .all();
+const landingBudgetForLocs = db
+  .prepare('SELECT SUM(amount_min_usd) AS min, SUM(amount_max_usd) AS max FROM landing_budget_items')
+  .get();
 fs.writeFileSync(
   path.join(outDir, 'locations.json'),
-  JSON.stringify({ locations, budgetItems, sources: locSources }, null, 2)
+  JSON.stringify(
+    {
+      locations,
+      budgetItems,
+      sources: locSources,
+      landingBudgetTotals: { min: landingBudgetForLocs.min || 0, max: landingBudgetForLocs.max || 0 },
+    },
+    null,
+    2
+  )
 );
 
 // 5. diabetes.json
@@ -102,11 +118,12 @@ fs.writeFileSync(
     {
       places: nichePlaces,
       criteria: {
-        crime_min: 'A-',
-        schools_min: 'A',
-        fema_focus: 'ללא שריפות יער, ללא הוריקנים, ללא צונאמי, רשת חשמל אמינה לסוכרת סוג 1',
+        crime_min: 'A- / FBI Low',
+        schools_min: 'A- עד A+',
+        tax_focus: '0% עד 4.4% משולב (מדינתי + מקומי) — כולל NH (0%), OH (2.75%+עיר), PA (3.07%+EIT), NC (3.99%)',
+        fema_focus: 'ללא הוריקנים ימיים, ללא שריפות יער, ללא ERCOT (רשתות PJM / MISO / ISO-NE / SERC)',
         family_profile:
-          'QA בכיר (עבודה מהבית + גיבוי מקומי) + בת זוג במשרה חלקית גמישה + 2 ילדים (אחד עם T1D) + רכב אמין בעלות נמוכה',
+          'QA בכיר (עבודה מהבית + שוק הייטק מקומי) + בת זוג במשרה חלקית גמישה + 2 ילדים (אחד עם T1D) + רכב אמין בעלות נמוכה',
       },
     },
     null,
