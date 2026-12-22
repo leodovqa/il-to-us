@@ -95,7 +95,7 @@ function initDb({ force = false } = {}) {
     'סוכרת סוג 1 (T1D) לבת ה-9 — מטופלת כיום בישראל עם Omnipod 5 + FreeStyle Libre Plus ומקבלת גמלת ילד נכה (50% מעל גיל 6 = 1,943 ש"ח/חודש; 3,820 ש"ח עד גיל 6)',
     'עובד הייטק בחברה עם סניף/נוכחות בארה"ב (פוטנציאל L-1 או הגשת DV Lottery במקביל)',
     500000,
-    151500,
+    150150,
     'אחד ההורים מבין ועובד מול אמריקאים; בת הזוג עם אנגלית בסיסית (אינו מהווה מכשול לגרין קארד)',
     'קרובים רחוקים (דוד וכו\') שחיים שנים בארה"ב ואזרחים — לא יכולים למשוך ישירות, אך יכולים לשמש כ-Joint Sponsor (I-864) בעת הצורך'
   );
@@ -184,14 +184,14 @@ function initDb({ force = false } = {}) {
     'הגרלת הגרין קארד',
     'Diversity Immigrant Visa (DV Lottery)',
     'תושבות קבע ישירה (גרין קארד מלא לכל המשפחה)',
-    'הסתברותי (~0.66% לטופס; ~1.3% עם 2 טפסים — בחינה לפי אוקראינה-אירופה)',
+    'הסתברותי (~0.66% לטופס; ~1.3% עם 2 טפסים) + אזהרת הקפאות/עיכובים ב-2026!',
     'בן/בת הזוג מקבלים גרין קארד עצמאי וללא תלות במעסיק',
     'מיידי — מגיעים לארה"ב כבר עם גרין קארד לפני הטיסה',
-    'אגרת רישום $1 לטופס. במקרה זכייה: $330 אגרת DV + $235 USCIS Immigrant Fee + ~$200–$400 בדיקה רפואית = ~$765–$965+ לאדם',
+    'אגרת רישום $1 לטופס. במקרה זכייה: $330 אגרת DV + $235 USCIS Immigrant Fee (= $565) + ~$200–$400 בדיקה רפואית = ~$765–$965+ לאדם',
     'ארץ לידה זכאית + 12 שנות לימוד (בגרות מלאה) או שנתיים ניסיון במקצוע מיומן (O*NET Job Zone 4+ / SVP 7.0+). רישום מלא של בן זוג וכל הילדים מתחת לגיל 21 + תמונות עדכניות ב-6 חודשים.',
-    'שני ההורים ילידי אוקראינה (זכאית) והבנות ילידות ישראל (נלוות). מותר וחוקי להגיש 2 טפסים בכל אוקטובר (פעם אחת הבעל ראשי + פעם האישה ראשית), מה שמכפיל את הסיכוי! שירות צבאי בצה"ל ואנגלית בסיסית אינם פוסלים.',
+    'אוקראינה נותרה זכאית כארץ לידה (מותר להגיש 2 טפסים בכל מחזור פתוח). עדכון מדיניות קריטי 2026: הממשל האמריקאי (DHS/DOS) ביצע השהיות ועיכובי לו״ז משמעותיים בטיפול בתיקי DV-2025/2026/2027 — לכן מומלץ להגיש במקביל, אך לא להסתמך בלעדית על DV ולבנות מסלול תעסוקתי ודאי (L-1/O-1/E-2/NIW).',
     'חירות תעסוקתית מלאה, אפשרות לדמי אבטלה, מסלול לאזרחות תוך 5 שנים (כולל אוטומטית לילדים מתחת לגיל 18 ברגע שאחד ההורים מתאזרח), אין תלות במעסיק.',
-    'תלוי במזל (הגרלה שנתית באוקטובר); דורש הקפדה טכנית מוחלטת בטופס למניעת פסילה.',
+    'תלוי במזל + סיכון פוליטי/רגולטורי גבוה (עיכובים והקפאות עיבוד ב-2026); דורש מעקב שוטף ב-dvprogram.state.gov והקפדה טכנית מוחלטת בטופס.',
     'https://dvprogram.state.gov/'
   );
 
@@ -318,17 +318,18 @@ function initDb({ force = false } = {}) {
   insertFam.run('אזרח אמריקאי (מעל 21)', 'אחים ואחיות', 'F4', 1, '15–22 שנים', 'מכסה שנתית מוגבלת ועומס עולמי אדיר — לא ריאלי לטווח קצר. עדיף לאח לנסות DV Lottery או L-1/H-1B/O-1.');
   insertFam.run('קרובים רחוקים (דוד/בן דוד אזרח)', 'אחיינים / בני דודים', 'אין קטגוריה', 0, 'אין מסלול ישיר', 'דוד יכול לבקש את אחיו (ההורה שלך, F4: 15–22 שנה), אך ילד נשוי ובוגר אינו נכלל. סיוע אפשרי: Joint Sponsor כספי (I-864) או משרה אמיתית בחברה שלו תחת בדיקת PERM מחמירה.');
 
-  // 6. Locations (6 Cities/Suburbs)
+  // 6. Locations (11 Cities/Suburbs — unified & verified late-2026)
   const insertLoc = db.prepare(`
     INSERT INTO locations (
       slug, name_he, name_en, state_he, metro_he, tier,
       rent_min, rent_max, total_monthly_min, total_monthly_max,
-      state_tax_pct, state_tax_label, property_tax_note,
+      state_tax_pct, local_tax_pct, state_code, weather_risk_tier,
+      state_tax_label, property_tax_note,
       fema_risk_level, fema_risk_summary, diabetes_power_impact,
       antisemitism_summary, jewish_community_level, jewish_community_details,
       schools_rating, diabetes_hospital, diabetes_hospital_note,
       highlights, drawbacks, official_url, niche_url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   insertLoc.run(
@@ -337,21 +338,22 @@ function initDb({ force = false } = {}) {
     'Katy / Sugar Land, TX',
     'טקסס',
     'מטרופולין יוסטון',
-    1,
+    2,
     2300, 2700, 6220, 7820,
-    0.0, '0% (ללא מס הכנסה מדינתי)',
+    0.0, 0.0, 'TX', 'high_reference',
+    '0% (ללא מס הכנסה מדינתי או מקומי)',
     'ארנונה גבוהה בקניית בית (~2%–2.5% בשנה), אך לא מורגשת ישירות בשכירות.',
-    'גבוה מאוד (Very High)',
-    'הוריקנים, הצפות וגלי חום קיצוניים (Harris ב-0.1% העליון ב-FEMA NRI; Fort Bend ב-Relatively High). חובה לבדוק FEMA Flood Map שהבית מחוץ ל-100-Year Flood Plain.',
-    'קריטי לסוכרת: הפסקות חשמל של 3–7 ימים בסופות מסכנות מלאי אינסולין במקרר. חובה לרכוש תחנת כוח ניידת (Power Station) או גנרטור.',
+    'גבוה מאוד (Very High — להשוואה בלבד)',
+    'סיכון גבוה! הוריקנים, הצפות וגלי חום קיצוניים (Harris ב-0.1% העליון ב-FEMA NRI; Fort Bend ב-Relatively High). מוצג להשוואת 0% מס ורפואה בלבד — לא עומד בקריטריון "ללא הוריקנים".',
+    'קריטי לסוכרת: הפסקות חשמל ממושכות ברשת ERCOT בסופות מסכנות מלאי אינסולין במקרר. חובה תחנת כוח ניידת או גנרטור.',
     'פשיעה נמוכה בפרברים; חיכוך אנטישמי מתרכז באוניברסיטאות וב-Downtown. חוקי Anti-BDS חזקים ואבטחת מוסדות יהודיים ע"י המשטרה.',
     'גדולה ומבוססת',
     'ריכוז מרכזי ב-Meyerland / Bellaire עם JCC, גני ילדים, מחלקות כשרות ענקיות ב-H-E-B ומוצרים מישראל.',
     'גבוה בפרברי Katy ו-Sugar Land',
     'Texas Children\'s Hospital',
-    'המרכז הרפואי לילדים הגדול בארה"ב — מדורג #1 בארה"ב (2026–2027) בסוכרת ואנדוקרינולוגיה של ילדים. חיבור ישיר ל-Omnipod ו-Libre.',
-    'המשתלמת ביותר מבין ה-3, 0% מס מדינתי, רשת H-E-B זולה, בית החולים המוביל לסוכרת ילדים.',
-    'סיכון הוריקנים והפסקות חשמל, קיץ חם ולח שמייקר מיזוג, חובה לבדוק מפות שיטפונות.',
+    'המרכז הרפואי לילדים הגדול בארה"ב — מדורג #1 בארה"ב (2026–2027 U.S. News) בסוכרת ואנדוקרינולוגיה של ילדים. חיבור ישיר ל-Omnipod ו-Libre.',
+    '0% מס הכנסה מדינתי, רשת H-E-B זולה, בית החולים #1 בארה״ב לסוכרת ילדים.',
+    'נפסל בסינון מזג אוויר: הוריקנים, שיטפונות, רשת חשמל ERCOT, קיץ לח שמייקר מיזוג וארנונה גבוהה.',
     'https://www.cityofkaty.com/',
     'https://www.niche.com/places-to-live/katy-fort-bend-tx/'
   );
@@ -362,23 +364,76 @@ function initDb({ force = false } = {}) {
     'Plano / Frisco, TX',
     'טקסס',
     'דאלאס-פורט וורת\' (DFW)',
-    1,
+    2,
     2500, 3000, 6570, 8310,
-    0.0, '0% (ללא מס הכנסה מדינתי)',
+    0.0, 0.0, 'TX', 'high_reference',
+    '0% (ללא מס הכנסה מדינתי או מקומי)',
     'ארנונה גבוהה בקניית בית (~1.3%–1.5% אפקטיבי בקולין, עד ~2%–2.5% בשכונות חדשות עם MUD/PID), בשכירות נהנים מ-0% מס הכנסה מדינתי.',
-    'גבוה (Relatively/Very High)',
-    'שולי סמטת הטורנדו (0.1% העליון ב-FEMA לברד וטורנדו) + סופות קרח בחורף. סופות נקודתיות עם חדרי מחסה פנימיים בבתים.',
-    'פחות הצפות מיוסטון, אך עדיין מומלץ גיבוי חשמל קל למקרר אינסולין בסופות קרח/טורנדו + ביטוח גגות וברד.',
+    'גבוה (Relatively/Very High — להשוואה בלבד)',
+    'סיכון גבוה! שולי סמטת הטורנדו (0.1% העליון ב-FEMA לברד וטורנדו) + סופות קרח בחורף על רשת ERCOT. מוצג להשוואה בלבד.',
+    'פחות הצפות מיוסטון, אך עדיין מומלץ גיבוי חשמל למקרר אינסולין בסופות קרח/טורנדו + ביטוח גגות וברד יקר.',
     'פשיעה אלימה אפסית כמעט בפרברים; אפס אנטישמיות אלימה ברחובות. צופי צבר ומוסדות קהילה פועלים בביטחון תחת אבטחה מקומית.',
     'בינונית-גדולה ופעילה',
     'קהילה ישראלית פעילה בצפון דאלאס (Plano/Frisco), קבוצות "ישראלים בדאלאס", סניף צופי צבר ומוסדות חינוך.',
     'GreatSchools 9–10 (מהגבוהים בארה"ב)',
     'Children\'s Medical Center Dallas',
-    'מחלקת אנדוקרינולוגיה וסוכרת ילדים חזקה מאוד במטרופולין עם מעטפת ביטוחית רחבה.',
-    'מרכז הייטק וטלקום ענק (קל להחליף עבודה בלי לעבור דירה), 0% מס מדינתי, בתי ספר מעולים.',
-    'סיכון ברד וטורנדו (FEMA), אגרות כבישים (NTTA Tolls) יקרות של $120–$220 בחודש.',
+    'מחלקת אנדוקרינולוגיה וסוכרת ילדים חזקה מאוד (UT Southwestern), מדורגת ארצית בכל 11 ההתמחויות.',
+    'מרכז הייטק וטלקום ענק, 0% מס מדינתי, בתי ספר מעולים וקהילה ישראלית.',
+    'נפסל בסינון מזג אוויר: סיכון ברד וטורנדו גבוה, רשת ERCOT, אגרות כבישים (NTTA Tolls) יקרות של $120–$220 בחודש.',
     'https://www.plano.gov/',
     'https://www.niche.com/places-to-live/plano-collin-tx/'
+  );
+
+  insertLoc.run(
+    'merrimack-nh',
+    'מרימאק / לונדונדרי, ניו המפשייר',
+    'Merrimack / Londonderry, NH',
+    'ניו המפשייר',
+    'דרום ניו המפשייר (מסדרון בוסטון–מנצ׳סטר)',
+    1,
+    2400, 3200, 6100, 7400,
+    0.0, 0.0, 'NH', 'low',
+    '0% מס הכנסה מדינתי + 0% מס קנייה (Sales Tax)',
+    'ארנונה גבוהה בקניית בית (~1.8%–2.2%; חציון ~$615K מרימאק, ~$695K לונדונדרי), אך 0% מס הכנסה ו-0% מס קנייה חוסכים אלפי דולרים בשנה!',
+    'נמוך-בינוני (ללא הוריקנים ישירים / טורנדו)',
+    'מחוז הילסבורו (NRI ~89.8) ורוקינגהם (~85.8) ללא הוריקנים ימיים ישירים וללא סמטת טורנדו; עיקר החשיפה: שלג חורפי ורוחות צפון-מזרחיות (Nor\'easters).',
+    'רשת חשמל ISO-NE מבוססת (ללא ERCOT); מומלץ גיבוי סוללה קל (UPS) לסופות שלג חורפיות.',
+    'פשיעה אלימה מהנמוכות בניו אינגלנד (Niche A-); סביבה פרברית שקטה ובטוחה מאוד למשפחות.',
+    'בינונית (מנצ׳סטר/נשואה + גישה לבוסטון)',
+    'קהילות יהודיות פעילות במנצ׳סטר/נשואה (15–20 דק׳) ובתי כנסת חמים; ~55–65 דק׳ מאחד המרכזים הישראלים הגדולים בארה״ב (צפון/מערב בוסטון).',
+    'A- / A ב-Niche (Merrimack / Londonderry SD)',
+    'Boston Children\'s Hospital (#4) + Dartmouth Health',
+    '15–20 דק׳ לאנדוקרינולוגיית ילדים מקומית (Elliot / Dartmouth Health) + ~65 דק׳ נסיעה ל-Boston Children\'s Hospital — מדורג #4 בארה״ב (2026–2027 U.S. News)!',
+    'המדינה הבטוחה היחידה עם 0% מס הכנסה + 0% מס קנייה, ללא הוריקנים/טורנדו, גישה להייטק בוסטון ול-Boston Children\'s (#4).',
+    'חציון קנייה גבוה (~$615K–$695K), ארנונה גבוהה יותר, היצע שכירות 3BR מצומצם וחורף מושלג.',
+    'https://www.merrimacknh.gov/',
+    'https://www.niche.com/places-to-live/merrimack-hillsborough-nh/'
+  );
+
+  insertLoc.run(
+    'cary-nc',
+    'קארי / אייפקס, צפון קרוליינה',
+    'Cary / Apex, NC',
+    'צפון קרוליינה',
+    'משולש המחקר (Research Triangle / RTP)',
+    1,
+    2200, 2950, 5900, 7100,
+    3.99, 0.0, 'NC', 'moderate',
+    '3.99% מס הכנסה שטוח (2026) · 0% מס מקומי',
+    'ארנונה נמוכה (~0.7%–0.9% אפקטיבי במחוז וייק); חציון קנייה ~$590K (Apex) עד ~$610K (Cary); ניכוי סטנדרטי לזוג נשוי $25,500.',
+    'בינוני יחסית (פנים-יבשתי, ללא הוריקנים ישירים מהחוף)',
+    'מחוז וייק יושב פנים-יבשתית (~200 ק״מ מהחוף) — ללא פגיעת הוריקנים חופית ישירה או הצפות סערת חוף; סופות רעמים, גשמי שאריות וטורנדו נקודתי לעיתים.',
+    'רשת חשמל יציבה (Duke Energy Progress / SERC) — ללא קריסות מערכתיות; גיבוי UPS קטן מספיק למקרר אינסולין.',
+    'קארי ואייפקס מדורגות באופן עקבי בין הערים הבטוחות ביותר בארה״ב לגודלן (Niche Crime A-).',
+    'גדולה וצומחת (ישראלי הייטק ב-RTP)',
+    'קהילה ישראלית ויהודית גדלה ופעילה מאוד סביב פארק ההייטק RTP: JCC Raleigh-Cary, בתי כנסת, גנים ותוכניות נוער.',
+    'A / A- ב-Niche (Wake County Public Schools)',
+    'Duke Children\'s & UNC Children\'s',
+    '20–25 דק׳ ל-Duke Children\'s Hospital (דורג ארצית בסוכרת ואנדוקרינולוגיית ילדים) + מרפאות WakeMed ו-Duke בתוך קארי עצמה.',
+    'עוגן הייטק ענק (Apple, Cisco, Red Hat, SAS, Lenovo, ביוטק), מס שטוח נמוך 3.99%, פשיעה נמוכה מאוד, CHIPRA לילדים, ומזג אוויר מתון ללא חורף כבד.',
+    'חציון קנייה גבוה יחסית (~$590K–$610K) לעומת אוהיו/פנסילבניה; קיץ חם ולח.',
+    'https://www.carync.gov/',
+    'https://www.niche.com/places-to-live/cary-wake-nc/'
   );
 
   insertLoc.run(
@@ -389,21 +444,48 @@ function initDb({ force = false } = {}) {
     'צפון מטרופולין אטלנטה',
     1,
     2500, 2950, 6500, 8120,
-    4.99, '4.99% מס הכנסה מדינתי (2026)',
-    'מחירי בתים ושכירות סבירים, אך המס המדינתי מקזז ~$375–$500 נטו בחודש (~$4,490 בשנה על שכר $120k לזוג נשוי).',
+    4.99, 0.0, 'GA', 'moderate',
+    '4.99% מס הכנסה שטוח (2026) · ניכוי $30,000 לזוג',
+    'מחירי בתים ושכירות סבירים; לאחר ניכוי סטנדרטי לזוג נשוי ב-2026 ($30,000), המס על $100K הוא ~$3,493/שנה (~$291/חודש) ועל $120K הוא ~$4,491/שנה (~$374/חודש).',
     'גבוה יחסית (Relatively High)',
     'דירוג FEMA NRI של מחוז פולטון הוא Relatively High (95.8/100 — סופות רעמים והצפות נקודתיות), אך רחוק מהאוקיינוס וללא הוריקנים ישירים. עיקר הסיכון: ענפי עצים על כבלי חשמל.',
     'סיכון נמוך להפסקות חשמל ממושכות לעומת יוסטון; סוללת גיבוי קטנה מספיקה.',
     'פרברים עשירים ובטוחים עם אוכלוסיית הייטק מגוונת. נרשמו מקרים בודדים של עלונים אנטישמיים בלילות; בינואר 2024 ג\'ורג\'יה אימצה את חוק IHRA (HB 30) להחמרת ענישה.',
     'גדולה וענפה',
     'ריכוז יהודי וישראלי גדול ב-Alpharetta, Johns Creek, Dunwoody ו-East Cobb עם בתי ספר ציבוריים מבוקשים.',
-    'חינוך ציבורי מדורג גבוה מאוד',
+    'חינוך ציבורי מדורג גבוה מאוד (A+)',
     'Children\'s Healthcare of Atlanta (CHOA)',
-    'מערך רפואת ילדים גדול ומבוסס באטלנטה עם מחלקות אנדוקרינולוגיה ייעודיות.',
-    'סביבה ירוקה ומיוערת, 4 עונות מאוזנות, מעט הוריקנים, קהילה ישראלית גדולה.',
+    'מערך רפואת ילדים המוביל בדרום-מזרח ארה״ב עם מחלקות אנדוקרינולוגיה וסוכרת ייעודיות.',
+    'סביבה ירוקה ומיוערת, 4 עונות מאוזנות, מעט הוריקנים, קהילה ישראלית גדולה ושוק הייטק רחב.',
     '4.99% מס הכנסה מדינתי (2026), פקקים, ותחבורה ציבורית חלשה (חובה 2 רכבים).',
     'https://www.alpharetta.ga.us/',
     'https://www.niche.com/places-to-live/alpharetta-fulton-ga/'
+  );
+
+  insertLoc.run(
+    'cranberry-township',
+    'קרנברי טאונשיפ, פנסילבניה (פרבר פיטסבורג)',
+    'Cranberry Township, PA',
+    'פנסילבניה',
+    'צפון פיטסבורג (מחוז באטלר, 25–30 דק׳ מהמרכז)',
+    1,
+    2130, 2750, 5350, 6300,
+    3.07, 1.0, 'PA', 'low',
+    '4.07% משולב (3.07% פנסילבניה + 1.0% עירוני EIT)',
+    'דיור ומחיה זולים משמעותית (חציון קנייה ~$430K) וארנונה נמוכה במחוז באטלר — מאוזן מאוד על $100K–$120K/שנה.',
+    'נמוך יחסית (Relatively Low)',
+    'דירוג FEMA NRI רשמי של מחוז באטלר הוא Relatively Low (79.3/100). ללא הוריקנים ימיים, ללא שריפות יער וללא רעידות אדמה משמעותיות.',
+    'סיכון נמוך להפסקות חשמל ממושכות (רשת PJM); קווי חשמל תת-קרקעיים בשכונות חדשות וגיבוי סוללה קל מספיק.',
+    'פשיעה אלימה מהנמוכות בארה"ב (Niche Crime A-); סביבה שקטה ובטוחה למשפחות.',
+    'קהילת חב״ד מקומית + גישה לפיטסבורג',
+    'מרכז חב״ד פעיל בקרנברי/באטלר (בית כנסת ובי״ס עברי JUDA); 25–30 דק׳ דרומה למוקד היהודי ההיסטורי ב-Squirrel Hill (JCC, בתי ספר וסופרים כשרים).',
+    'A / A+ ב-Niche (Seneca Valley SD)',
+    'UPMC Children\'s Hospital of Pittsburgh',
+    '12 דק׳ ממרפאת Wexford ו-25 דק׳ מהקמפוס הראשי — מדורג #3 בכל ארה״ב (2026–2027 U.S. News) בסוכרת ואנדוקרינולוגיה של ילדים!',
+    'FEMA Relatively Low (79.3), פשיעה A-, בית חולים #3 בארה״ב לסוכרת ילדים, מס מדינתי נמוך 3.07% (+1.0% EIT), ודיור נגיש למשפחה.',
+    'קהילה יהודית מקומית קטנה יותר (המוקד הגדול ב-Squirrel Hill במרחק 25–30 דק׳); שלג חורפי דורש הנעה כפולה (AWD).',
+    'https://www.cranberrytownship.org/',
+    'https://www.niche.com/places-to-live/cranberry-township-butler-pa/'
   );
 
   insertLoc.run(
@@ -414,8 +496,9 @@ function initDb({ force = false } = {}) {
     'מזרח קליבלנד (20 דק\' מהמרכז)',
     2,
     2100, 2600, 5600, 6400,
-    4.75, '4.75% משולב (2.75% אוהיו + 2.0% עירוני RITA)',
-    'עלות דיור ומחיה זולה משמעותית ($5,600–$6,400 סה"כ לחודש).',
+    2.75, 2.0, 'OH', 'moderate',
+    '2.75% אוהיו (0% עד $26,050) + 2.0% עירוני RITA',
+    'חציון קנייה ~$497K ועלות מחיה נמוכה משמעותית ($5,600–$6,400 סה"כ לחודש); החל מ-2026 אוהיו במס שטוח 2.75% (פטור על $26,050 ראשונים).',
     'גבוה יחסית (Relatively High)',
     'דירוג FEMA NRI של מחוז קויהוגה הוא Relatively High (חורף, גלי קור וטורנדו), אם כי ללא הוריקנים ימיים או שריפות יער. ביצ\'ווד נהנית מפינוי שלג מנוסה ותשתיות יציבות.',
     'תשתיות חשמל יציבות מאוד, סיכון נמוך במיוחד לאובדן קירור לאינסולין.',
@@ -425,10 +508,10 @@ function initDb({ force = false } = {}) {
     'A+ ב-Niche / GreatSchools 7–9',
     'Cleveland Clinic Children\'s',
     '15–20 דקות נסיעה ל-Cleveland Clinic — מהמובילים בעולם באנדוקרינולוגיה וסוכרת ילדים.',
-    'הזול ביותר מבין ה-6, רוב יהודי מובהק (~80%+), רפואה עולמית צמודה, ללא הוריקנים.',
-    'חורף קר ומושלג, שוק הייטק מקומי קטן יותר מדאלאס.',
+    'רוב יהודי מובהק (~80%+), רפואה עולמית צמודה, מס שטוח אוהיו 2.75% (2026), ללא הוריקנים.',
+    'חורף קר ומושלג, מס מוניציפלי RITA 2.0%, שוק הייטק מקומי קטן מ-RTP/דאלאס.',
     'https://www.beachwoodohio.com/',
-    null
+    'https://www.niche.com/places-to-live/beachwood-cuyahoga-oh/'
   );
 
   insertLoc.run(
@@ -439,21 +522,22 @@ function initDb({ force = false } = {}) {
     'צפון אינדיאנפוליס',
     2,
     2200, 2700, 5800, 6600,
-    4.05, '4.05% משולב (2.95% אינדיאנה + 1.10% מחוז המילטון)',
-    'עלויות מחיה נגישות מאוד עם איכות תשתיות מהגבוהות במדינה.',
+    2.95, 1.10, 'IN', 'moderate',
+    '2.95% אינדיאנה (2.90% ב-2027) + 1.10% מחוז המילטון',
+    'עלויות מחיה נגישות מאוד (חציון קנייה ~$480K–$520K) עם איכות תשתיות מהגבוהות במדינה.',
     'בינוני יחסית (Relatively Moderate)',
     'דירוג FEMA NRI של מחוז המילטון הוא Relatively Moderate (סופות חורף וטורנדו), ללא הוריקנים. תשתיות חשמל תת-קרקעיות בהשקעת מיליארדים וכיכרות תנועה שמפחיתות תאונות.',
     'רשת חשמל תת-קרקעית מודרנית מפחיתה דרמטית הפסקות חשמל ממושכות.',
     'פשיעה אלימה מהנמוכות בארה"ב; ללא גילויי אנטישמיות גלויים ברחובות.',
     'קטנה–בינונית ומגובשת',
     'קהילה יהודית פעילה בכרמל ובצפון אינדיאנפוליס (Congregation Shaarey Tefilla, JCC סמוך ותוכניות נוער).',
-    'מופת חינוכי ארצי (Carmel High School)',
+    'מופת חינוכי ארצי (Carmel High School — A+)',
     'Riley Children\'s Health',
-    'מרכז רפואת ילדים מוביל באינדיאנה עם מחלקת סוכרת ילדים ייעודית.',
-    'נבחרת באופן קבוע כ"עיר הטובה למשפחות בארה"ב", תשתיות תת-קרקעיות, עלויות נמוכות.',
-    'קהילה ישראלית קטנה יותר מדאלאס/אטלנטה/צ\'רי היל.',
+    'מרכז רפואת ילדים מוביל באינדיאנה (~#17 בארה״ב בסוכרת ואנדוקרינולוגיה של ילדים).',
+    'נבחרת באופן קבוע כ"עיר הטובה למשפחות בארה"ב", תשתיות תת-קרקעיות, מס יורד ל-2.90% ב-2027.',
+    'שימו לב: אינדיאנה לא אימצה CHIPRA לילדים (מחסום 5 שנים ל-Medicaid); קהילה ישראלית קטנה יותר.',
     'https://www.carmel.in.gov/',
-    null
+    'https://www.niche.com/places-to-live/carmel-hamilton-in/'
   );
 
   insertLoc.run(
@@ -463,47 +547,23 @@ function initDb({ force = false } = {}) {
     'ניו ג\'רזי',
     'דרום ניו ג\'רזי (15 דק\' מפילדלפיה)',
     2,
-    3000, 3600, 7100, 8100,
-    3.6, '~3.0%–4.2% אפקטיבי (מדרגות שוליות 5.525%–6.37%)',
-    'יקרה מעט מאוהיו ואינדיאנה, אך זולה משמעותית מצפון ניו ג\'רזי וניו יורק.',
+    2700, 3400, 7100, 8100,
+    3.6, 0.0, 'NJ', 'moderate',
+    '~3.0%–4.2% אפקטיבי (מדרגות שוליות 5.525%–6.37%)',
+    'חציון קנייה ~$475K–$550K (תלוי מיקוד 08003/08034); יקרה מעט מאוהיו ואינדיאנה, אך זולה משמעותית מצפון ניו ג\'רזי וניו יורק.',
     'בינוני יחסית (Relatively Moderate)',
     'דירוג FEMA NRI של מחוז קמדן הוא Relatively Moderate (סופות חורף וגלי חום), מיקום פנים-יבשתי ללא הצפות חוף מהוריקנים.',
     'סיכון אקלימי יציב; קרבה מיידית למרכז רפואי עולמי.',
     'אזור בטוח מאוד ללא הפגנות אלימות או חיכוך אנטישמי יומיומי.',
     'גדולה מאוד ומגובשת',
     'מוקד ישראלי ויהודי ותיק: Katz JCC מהגדולים בחוף המזרחי, בתי כנסת מכל הזרמים, מסעדות וסניף צופי צבר דוברי עברית.',
-    'חינוך ציבורי חזק ומבוסס',
+    'A ב-Niche (חינוך ציבורי חזק ומבוסס)',
     'CHOP (Children\'s Hospital of Philadelphia)',
-    'מעבר לגשר בפילדלפיה — מרכז Honor Roll מהמובילים בארה"ב ברפואת ילדים, אנדוקרינולוגיה וסוכרת נעורים (דורג #1 ב-2024–2025).',
+    'מעבר לגשר בפילדלפיה — מרכז Honor Roll מהמובילים בארה"ב ברפואת ילדים, אנדוקרינולוגיה וסוכרת נעורים.',
     'גישה ל-CHOP, קהילה ישראלית ענקית וצופי צבר, סיכון טבע בינוני-נמוך, קרוב לניו יורק ופילדלפיה.',
-    'מס הכנסה מדינתי פרוגרסיבי (מדרגות שוליות 5.525%–6.37%) ושכירות גבוהה מאוהיו/אינדיאנה ($3,000–$3,600 לבית).',
+    'מס הכנסה מדינתי פרוגרסיבי (מדרגות שוליות 5.525%–6.37%), ארנונה גבוהה ושכירות גבוהה מאוהיו/פנסילבניה.',
     'https://www.chnj.gov/',
-    null
-  );
-
-  insertLoc.run(
-    'cranberry-township',
-    'קרנברי טאונשיפ, פנסילבניה (פרבר פיטסבורג)',
-    'Cranberry Township, PA',
-    'פנסילבניה',
-    'צפון פיטסבורג (מחוז באטלר, 25–30 דק׳ מהמרכז)',
-    2,
-    1600, 2500, 5000, 6000,
-    4.07, '4.07% משולב (3.07% פנסילבניה + 1.0% עירוני EIT)',
-    'דיור ומחיה זולים משמעותית — מתאים מאוד למשכורת של $100,000 בשנה.',
-    'נמוך יחסית (Relatively Low)',
-    'דירוג FEMA NRI רשמי של מחוז באטלר הוא Relatively Low (79.3/100 — #24 מתוך 67 מחוזות ב-PA). ללא הוריקנים ימיים או רעידות אדמה משמעותיות.',
-    'סיכון נמוך להפסקות חשמל ממושכות; גיבוי סוללה קל מספיק.',
-    'פשיעה אלימה מהנמוכות בארה"ב (~11.4 ל-100,000 — נמוך ב-91%–97% מהממוצע הארצי, ציון A+); סביבה שקטה ובטוחה למשפחות.',
-    'קהילת חב״ד מקומית + גישה לפיטסבורג',
-    'מרכז חב״ד פעיל בקרנברי/באטלר (בית כנסת ובי״ס עברי JUDA); 25–30 דק׳ דרומה למוקד היהודי ההיסטורי ב-Squirrel Hill (JCC, בתי ספר וסופרים כשרים).',
-    'A- ב-Niche (Seneca Valley SD, #2 במחוז)',
-    'UPMC Children\'s Hospital of Pittsburgh',
-    '25–30 דק׳ נסיעה — מדורג #3 בכל ארה״ב (U.S. News) בסוכרת ואנדוקרינולוגיה של ילדים!',
-    'FEMA Relatively Low (79.3), פשיעה נמוכה ב-91%+ מהממוצע, בית חולים #3 בארה״ב לסוכרת ילדים, מתאים לתקציב $100k/שנה.',
-    'קהילה יהודית מקומית קטנה יותר מקרנברי עצמה (המוקד הגדול ב-Squirrel Hill במרחק 25–30 דק׳).',
-    'https://www.cranberrytownship.org/',
-    'https://www.niche.com/places-to-live/cranberry-township-butler-pa/'
+    'https://www.niche.com/places-to-live/cherry-hill-township-camden-nj/'
   );
 
   insertLoc.run(
@@ -511,11 +571,12 @@ function initDb({ force = false } = {}) {
     'פאוול, אוהיו (פרבר קולומבוס)',
     'Powell, OH',
     'אוהיו',
-    'צפון קולומבוס (מחוז דלאוור, 25–30 דק׳ מהמרכז)',
+    'צפון קולומבוס (מחוז דלאוור, 25–30 דק\' מהמרכז)',
     2,
-    2550, 2800, 6000, 6800,
-    4.75, '4.75% משולב (2.75% אוהיו + 2.0% עירוני RITA)',
-    'ארנונה ושכירות סבירות לפרבר A+; זיכוי 100% למס מוניציפלי ששולם בעיר העבודה.',
+    2400, 2850, 6000, 6800,
+    2.75, 2.0, 'OH', 'low',
+    '2.75% אוהיו (0% עד $26,050) + 2.0% עירוני RITA',
+    'חציון קנייה ~$495K–$520K לפרבר A+; החל מ-2026 מס הכנסה מדינתי שטוח 2.75% (פטור על $26,050 ראשונים) + זיכוי מס מוניציפלי.',
     'נמוך יחסית (Relatively Low)',
     'דירוג FEMA NRI רשמי של מחוז דלאוור הוא Relatively Low (78.8/100 — לעומת 98.1 במחוז פרנקלין הסמוך).',
     'סיכון נמוך-מתון להפסקות חשמל ממושכות; סוללת גיבוי קטנה מספיקה.',
@@ -526,7 +587,7 @@ function initDb({ force = false } = {}) {
     'Nationwide Children\'s Hospital',
     '25–30 דק׳ נסיעה בקולומבוס — מדורג #13 בארה״ב (2026–2027 U.S. News) בסוכרת ואנדוקרינולוגיה של ילדים.',
     'FEMA Relatively Low (78.8), פשיעה נמוכה, בתי ספר A+, בית חולים #13 בארה״ב לסוכרת ילדים.',
-    'אין בית כנסת בתוך פאוול עצמה (10–15 דק׳ נסיעה); תקציב מעט הדוק יותר על $100k/שנה.',
+    'אין בית כנסת בתוך פאוול עצמה (10–15 דק׳ נסיעה); מס מוניציפלי RITA 2.0%.',
     'https://www.cityofpowell.us/',
     'https://www.niche.com/places-to-live/powell-delaware-oh/'
   );
@@ -536,11 +597,12 @@ function initDb({ force = false } = {}) {
     'מקוון, ויסקונסין (פרבר מילווקי)',
     'Mequon, WI',
     'ויסקונסין',
-    'צפון מילווקי (מחוז אוזוקי, 20–25 דק׳ מהמרכז)',
+    'צפון מילווקי (מחוז אוזוקי, 20–25 דק\' מהמרכז)',
     2,
-    2700, 3200, 6200, 7100,
-    4.4, '4.40%–5.30% פרוגרסיבי ב-WI (0% מס מקומי)',
-    'מס מדינתי מדורג לזוג (3.5%–5.3% עד $443K); 0% מס הכנסה עירוני או מחוזי.',
+    2500, 3200, 6200, 7100,
+    4.4, 0.0, 'WI', 'low',
+    '4.40%–5.30% פרוגרסיבי ב-WI (0% מס מקומי)',
+    'מס מדינתי מדורג לזוג ב-2026 (3.5% עד $20.1K / 4.4% עד $69.3K / 5.3% עד $443.6K); 0% מס מקומי; חציון קנייה ~$650K.',
     'נמוך יחסית (Relatively Low)',
     'דירוג FEMA NRI רשמי של מחוז אוזוקי הוא Relatively Low (50.3/100 — הנמוך ביותר מבין כל היעדים באתר!).',
     'תשתיות יציבות וללא הוריקנים; חורף קר ומושלג הדורש היערכות לנהיגה.',
@@ -551,7 +613,7 @@ function initDb({ force = false } = {}) {
     'Children\'s Wisconsin',
     '20–25 דק׳ נסיעה במילווקי — מרכז אזורי מוביל לאנדוקרינולוגיה וסוכרת ילדים.',
     'ציון FEMA הנמוך ביותר (50.3/100), פשיעה נמוכה ב-50%–80% מהממוצע, קהילה יהודית פעילה בתוך הפרבר, בתי ספר A+.',
-    'היצע שכירות מוגבל (~86% בעלי בתים), חורף קר, תקציב הדוק יותר על $100k/שנה.',
+    'היצע שכירות מוגבל (~86% בעלי בתים), חציון קנייה ~$650K, חורף קר.',
     'https://www.cityofmequonwi.gov/',
     'https://www.niche.com/places-to-live/mequon-ozaukee-wi/'
   );
@@ -584,7 +646,7 @@ function initDb({ force = false } = {}) {
   insertDiab.run('israel_vs_usa', 'FreeStyle Libre (2 Plus / 3 Plus)', 'ישראל: ללא תשלום בסל הבריאות', 'ארה"ב: מאושר ומשולב ישירות עם Omnipod 5 כמרשם בבית מרקחת', 'Abbott מפעילה תוכנית Copay Card למבוטחים מסחריים המגבילה עלות חודשית ל-$75 ומטה עבור 2 סנסורים (ובנוסף שובר התנסות חינמי חד-פעמי לסנסור Libre 3 Plus אחד).');
   insertDiab.run('gc_vs_citizen', 'ביטוח בריאות מהמעסיק (Commercial)', 'בעל גרין קארד: זכאות מלאה זהה לחלוטין', 'אזרח אמריקאי: זכאות מלאה זהה לחלוטין', 'אין שום הבדל בפרמיות, כיסוי או Formulary.');
   insertDiab.run('gc_vs_citizen', 'שוק הביטוח הפדרלי (ACA Marketplace)', 'בעל גרין קארד: זכאי לרכישה וסבסוד מהיום הראשון', 'אזרח אמריקאי: זכאי לרכישה וסבסוד מהיום הראשון', 'זהה לחלוטין מיום הנחיתה עם גרין קארד.');
-  insertDiab.run('gc_vs_citizen', 'Medicaid (ביטוח למעוטי הכנסה)', 'בעל גרין קארד: מחסום 5 שנים (The 5-Year Bar)', 'אזרח אמריקאי: זכאות מיידית לפי רף הכנסה', 'החרגה קריטית לילדים: 39 מדינות + DC (כולל NJ, TX, GA, OH) אימצו CHIPRA שמבטל המתנה של 5 שנים לילדים. שימו לב: אינדיאנה (Carmel, IN) לא אימצה זאת.');
+  insertDiab.run('gc_vs_citizen', 'Medicaid (ביטוח למעוטי הכנסה)', 'בעל גרין קארד: מחסום 5 שנים (The 5-Year Bar)', 'אזרח אמריקאי: זכאות מיידית לפי רף הכנסה', 'החרגה קריטית לילדים (CHIPRA Section 214): PA, OH, MI, WI, NH, NC, NJ, GA ו-TX (דרך CHIP) מאפשרות כיסוי מיידי לילדים חוקיים ללא המתנה של 5 שנים! שימו לב: אינדיאנה (Carmel, IN) לא אימצה פטור זה.');
   insertDiab.run('gc_vs_citizen', 'קצבת נכות מעבודה (SSDI)', 'בעל גרין קארד: זכאות זהה לפי צבירת נקודות עבודה', 'אזרח אמריקאי: זכאות זהה לפי צבירת נקודות עבודה', 'ממומן ממסי שכר (FICA) — אין עדיפות לאזרח.');
   insertDiab.run('gc_vs_citizen', 'קצבת סעד לנכים (SSI)', 'בעל גרין קארד: לא זכאי עד צבירת 40 רבעונים (10 שנים) + המתנת 5 שנים, או אזרחות', 'אזרח אמריקאי: זכאי לפי מבחן הכנסה', 'הבדל מהותי רק במקרה של משבר כלכלי עמוק.');
   insertDiab.run('gc_vs_citizen', 'דמי אבטלה ופנסיה (Social Security)', 'בעל גרין קארד: זכאי לדמי אבטלה ולפנסיה (אחרי 10 שנות מס)', 'אזרח אמריקאי: זכאי לדמי אבטלה ולפנסיה ללא הגבלת שהייה בחו"ל', 'שהייה של בעל גרין קארד מעל 6 חודשים מחוץ לארה"ב מסכנת את הגרין קארד עצמו (לאזרחי ישראל יש חריג אמנה מול SSA שמונע הקפאת קצבה, אך חוקי USCIS עדיין חלים).');
@@ -595,10 +657,10 @@ function initDb({ force = false } = {}) {
     VALUES (?, ?, ?, ?)
   `);
 
-  insertLanding.run('טיסות, שילוח מזוודות ואגרות מעבר', 5500, 8500, 'כרטיסי טיסה ל-4 נפשות, אגרות ויזה/גרין קארד ($560 × 4 בוויזת הגירה) ומשלוח ציוד ראשוני');
-  insertLanding.run('כניסה לבית שכור (ללא Credit Score)', 5000, 7500, 'חודש ראשון + חודש אחרון + פיקדון ביטחון מוגדל (TX/GA/OH/IN ללא תקרה; ב-NJ החוק מגביל פיקדון ל-1.5 חודשי שכירות)');
+  insertLanding.run('טיסות, שילוח מזוודות ואגרות מעבר', 5500, 8500, 'כרטיסי טיסה ל-4 נפשות, אגרות ויזה/גרין קארד ($330 DV + $235 USCIS = $565 × 4 בוויזת הגירה) ומשלוח ציוד ראשוני');
+  insertLanding.run('כניסה לבית שכור (ללא Credit Score)', 5000, 7500, 'חודש ראשון + חודש אחרון + פיקדון ביטחון מוגדל (TX/GA/OH/IN/PA/NC/NH משתנה לפי מדינה; ב-NJ החוק מגביל פיקדון ל-1.5 חודשי שכירות)');
   insertLanding.run('ריהוט ואבזור בסיסי לבית', 6000, 9000, 'בתים בארה"ב מושכרים ריקים (למעט מקרר/כיריים/מדיח) — איקאה, טארגט ויד שנייה');
-  insertLanding.run('רכישת 2 רכבים משומשים במזומן', 26000, 36000, 'טויוטה/הונדה אמינות דרך CarMax (ממוצע ~$26K לרכב ב-2026) כדי להימנע מריבית של 14%–21% ללא Credit Score');
+  insertLanding.run('רכישת 1–2 רכבים משומשים במזומן', 14000, 36000, 'טויוטה/הונדה/סובארו משומשות 2018–2021 (~$14K–$18K לרכב אמין אחד לעבודה מהבית; ~$28K–$36K לזוג רכבים) — מונע ריבית של 14%–21% ללא Credit Score');
   insertLanding.run('ביטוח רכב לחצי שנה ראשונה', 2000, 4500, 'תעריף ראשוני לבעלי רישיון זר ($2,000–$3,000 לחובה/צד ג\'; $3,500–$4,500+ למקיף מלא) עד להמרה לרישיון DMV');
   insertLanding.run('קרן חירום רפואית (Deductible + ציוד)', 3000, 5000, 'כיסוי השתתפות עצמית ראשונית (Deductible משפחתי ממוצע ~$3,500–$4,000) וסבסוד ציוד סוכרת');
 
@@ -623,7 +685,7 @@ function initDb({ force = false } = {}) {
   // Group: us_landing
   insertCheck.run('us_landing', 1, 'הגעה לקומפלקס דירות מנוהל (Apartment Community) או מכתב Offer Letter', 'הימנעות מסירוב בעלי בתים פרטיים בהיעדר Credit Score אמריקאי.', 0);
   insertCheck.run('us_landing', 2, 'קבלת SSN ופתיחת Secured Credit Card / Authorized User', 'בניית אשראי עם Secured Card (Capital One/Discover) מתחת ל-30% ניצול. שימו לב: העברת Amex מישראל אינה זמינה (מונפק בזיכיון ע"י ישראכרט/פועלים).', 1);
-  insertCheck.run('us_landing', 3, 'המרת רישיון נהיגה ב-DMV בהקדם האפשרי', 'מבחן תיאוריה + מעשי — חוסך מאות דולרים בחודש בביטוח. שימו לב: אף אחת מ-5 מדינות היעד לא מציעה מבחן בעברית (IN ו-NJ מאפשרות/מספקות מתורגמן).', 1);
+  insertCheck.run('us_landing', 3, 'המרת רישיון נהיגה ב-DMV בהקדם האפשרי', 'מבחן תיאוריה + מעשי — חוסך מאות דולרים בחודש בביטוח. במרבית מדינות היעד אין מבחן תיאוריה בעברית (IN ו-NJ מאפשרות/מספקות מתורגמן; בדקו זמינות ב-DMV המדינתי).', 1);
   insertCheck.run('us_landing', 4, 'הגשת כרטיסי DV Lottery כפולים בכל אוקטובר (אתה + אשתך)', 'רישום שני טפסים נפרדים על בסיס ארץ הלידה אוקראינה עם תמונות עדכניות וכל הילדות.', 0);
 
   // 11. Official Sources
@@ -646,7 +708,15 @@ function initDb({ force = false } = {}) {
   insertSrc.run('מאגרי נתונים רשמיים', 'Numbeo Cost of Living Index', 'https://www.numbeo.com/cost-of-living/', 'מדדי מחירים לצרכן לפי מטרופולינים.');
   insertSrc.run('מאגרי נתונים רשמיים', 'U.S. Bureau of Labor Statistics (BLS) — CPI', 'https://www.bls.gov/cpi/', 'מדד המחירים לצרכן הרשמי של ממשלת ארה"ב.');
   insertSrc.run('מאגרי נתונים רשמיים', 'Texas Comptroller of Public Accounts', 'https://comptroller.texas.gov/', 'אישור רשמי: 0% מס הכנסה מדינתי בטקסס.');
-  insertSrc.run('מאגרי נתונים רשמיים', 'Georgia Department of Revenue', 'https://dor.georgia.gov/', 'שיעורי מס הכנסה מדינתי בג\'ורג\'יה (4.99% ב-2026).');
+  insertSrc.run('מאגרי נתונים רשמיים', 'Georgia Department of Revenue', 'https://dor.georgia.gov/', 'שיעורי מס הכנסה מדינתי בג\'ורג\'יה (4.99% שטוח + ניכוי $30,000 לזוג נשוי ב-2026).');
+  insertSrc.run('מאגרי נתונים רשמיים', 'IRS — 2026 Federal Tax Brackets & CTC', 'https://www.irs.gov/', 'מדרגות מס פדרליות 2026 לזוג נשוי ($32,200 ניכוי סטנדרטי) וזיכוי ילדים $2,200 לילד.');
+  insertSrc.run('מאגרי נתונים רשמיים', 'Ohio Department of Taxation (HB 96 — 2026)', 'https://tax.ohio.gov/', 'מס שטוח באוהיו 2.75% (פטור 0% על $26,050 ראשונים) + הפניות למסים עירוניים.');
+  insertSrc.run('מאגרי נתונים רשמיים', 'New Hampshire Dept. of Revenue Admin', 'https://www.revenue.nh.gov/', 'אישור רשמי: 0% מס הכנסה משכר ו-0% מס קנייה בניו המפשייר.');
+  insertSrc.run('מאגרי נתונים רשמיים', 'North Carolina Department of Revenue (2026)', 'https://www.ncdor.gov/', 'מס הכנסה שטוח בצפון קרוליינה: 3.99% ב-2026 ו-0% מס מקומי.');
+  insertSrc.run('אתרי ערים ו-Niche', 'Town of Merrimack, NH (Official)', 'https://www.merrimacknh.gov/', 'הפורטל הרשמי של מרימאק, ניו המפשייר (0% מס הכנסה וקנייה).');
+  insertSrc.run('אתרי ערים ו-Niche', 'Living in Merrimack, NH — Niche', 'https://www.niche.com/places-to-live/merrimack-hillsborough-nh/', 'תמונות, דירוגי בתי ספר ופשיעה במרימאק, NH.');
+  insertSrc.run('אתרי ערים ו-Niche', 'Town of Cary, NC (Official)', 'https://www.carync.gov/', 'הפורטל הרשמי של קארי, צפון קרוליינה (משולש המחקר RTP).');
+  insertSrc.run('אתרי ערים ו-Niche', 'Living in Cary, NC — Niche', 'https://www.niche.com/places-to-live/cary-wake-nc/', 'תמונות ודירוגי בתי ספר ופשיעה בקארי, NC.');
   insertSrc.run('מאגרי נתונים רשמיים', 'KFF Employer Health Benefits Survey', 'https://www.kff.org/health-costs/', 'סקר השתתפות עצמית ועלויות ביטוחי מעסיק בארה"ב.');
   insertSrc.run('אתרי ערים ו-Niche', 'City of Plano, TX (Official)', 'https://www.plano.gov/', 'הפורטל הרשמי של העיר פלאנו, טקסס.');
   insertSrc.run('אתרי ערים ו-Niche', 'Living in Plano, TX — Niche', 'https://www.niche.com/places-to-live/plano-collin-tx/', 'תמונות, דירוג בתי ספר וסקירת שכונות בפלאנו.');
@@ -688,6 +758,60 @@ function calcFemaSeverity(h, totalDecl) {
   return Math.round(Math.min(100, Math.max(1, weighted)));
 }
 
+function calcRelocationFitScoreServer(p) {
+  const crimeStr = String(p.niche_crime_grade || '');
+  let crimePts = 75;
+  if (crimeStr.startsWith('A+')) crimePts = 100;
+  else if (crimeStr === 'A') crimePts = 96;
+  else if (crimeStr.startsWith('A-')) crimePts = 90;
+  else if (crimeStr.includes('Low') || crimeStr.startsWith('A*')) crimePts = 88;
+  else if (crimeStr.startsWith('B+')) crimePts = 78;
+
+  const sev = Number(p.fema_combined_severity) || 55;
+  let weatherPts = Math.max(30, Math.min(100, 118 - sev * 0.85));
+  if (String(p.power_grid_operator || '').includes('DTE')) weatherPts -= 8;
+  if (String(p.power_grid_operator || '').includes('ERCOT')) weatherPts -= 25;
+  weatherPts = Math.max(20, Math.min(100, weatherPts));
+
+  const drive = Number(p.t1d_hospital_drive_min) || 25;
+  let t1dPts = Math.max(55, Math.min(100, 102 - drive * 1.1));
+  const hosp = String(p.t1d_hospital_name || '');
+  if (hosp.includes('Cincinnati Children') || hosp.includes('UPMC Children') || hosp.includes('Boston Children') || hosp.includes('Texas Children')) {
+    t1dPts = Math.min(100, t1dPts + 10);
+  } else if (hosp.includes('Duke Children') || hosp.includes('C.S. Mott') || hosp.includes('CHOP') || hosp.includes('Nationwide')) {
+    t1dPts = Math.min(100, t1dPts + 6);
+  }
+
+  const schStr = String(p.niche_schools_grade || '');
+  let schoolPts = 82;
+  if (schStr.includes('A+')) schoolPts = 100;
+  else if (schStr.includes('A/A-') || schStr.includes('A- / A')) schoolPts = 92;
+  else if (schStr.includes('A-')) schoolPts = 88;
+  else if (schStr.startsWith('A')) schoolPts = 95;
+
+  const combTax = Number(p.state_income_tax_pct || 0) + Number(p.local_income_tax_pct || 0);
+  let taxPts = Math.max(30, Math.min(100, 100 - combTax * 9));
+  if (combTax === 0) taxPts = 100;
+
+  const buy = Number(p.home_buy_median) || 450000;
+  const rentMid = ((Number(p.rent_3br_min) || 2200) + (Number(p.rent_3br_max) || 2600)) / 2;
+  const buyPts = Math.max(30, Math.min(100, 118 - (buy / 10000) * 1.15));
+  const rentPts = Math.max(30, Math.min(100, 125 - (rentMid / 100) * 2.1));
+  const housingPts = buyPts * 0.6 + rentPts * 0.4;
+
+  const jobsPts = Number(p.tech_jobs_score) || 80;
+
+  const total =
+    crimePts * 0.18 +
+    weatherPts * 0.18 +
+    t1dPts * 0.16 +
+    schoolPts * 0.14 +
+    taxPts * 0.12 +
+    housingPts * 0.12 +
+    jobsPts * 0.10;
+  return Math.round(Math.max(0, Math.min(100, total)));
+}
+
 function seedNicheDb(db, { refresh = false } = {}) {
   const existing = db.prepare('SELECT COUNT(*) AS cnt FROM niche_db_places').get();
   if (existing.cnt > 0 && !refresh) return;
@@ -700,7 +824,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
       slug, name_he, name_en, state_code, state_he, county_he, metro_he,
       niche_overall_grade, niche_crime_grade, niche_schools_grade, niche_family_grade, niche_col_grade,
       rent_3br_min, rent_3br_max, home_buy_median, housing_supply_note,
-      total_monthly_min, total_monthly_max, state_income_tax_pct, property_tax_note,
+      total_monthly_min, total_monthly_max, state_income_tax_pct, local_income_tax_pct, combined_tax_pct, tech_jobs_score, property_tax_note,
       fema_nri_rating, fema_area_rating, fema_county_rating, fema_county_score,
       fema_total_declarations, fema_last_declaration, fema_combined_severity, fema_hazard_breakdown,
       fema_hazards_note, power_grid_operator, power_grid_reliability,
@@ -709,23 +833,33 @@ function seedNicheDb(db, { refresh = false } = {}) {
       recommended_car_model, car_buy_budget_usd, car_insurance_monthly_min, car_insurance_monthly_max, car_notes,
       jewish_israeli_community, peace_of_mind_score, highlights, watchouts,
       niche_url, zillow_url, fema_url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const addPlace = (p) => {
     const severity = calcFemaSeverity(p.hazards, p.fema_total_declarations);
+    const localPct = Number(p.local_income_tax_pct || 0);
+    const combinedPct = Math.round((Number(p.state_income_tax_pct || 0) + localPct) * 100) / 100;
+    const techScore = Number(p.tech_jobs_score || 80);
+    const fitScore = calcRelocationFitScoreServer({
+      ...p,
+      fema_combined_severity: severity,
+      local_income_tax_pct: localPct,
+      combined_tax_pct: combinedPct,
+      tech_jobs_score: techScore,
+    });
     insertNiche.run(
       p.slug, p.name_he, p.name_en, p.state_code, p.state_he, p.county_he, p.metro_he,
       p.niche_overall_grade, p.niche_crime_grade, p.niche_schools_grade, p.niche_family_grade, p.niche_col_grade,
       p.rent_3br_min, p.rent_3br_max, p.home_buy_median, p.housing_supply_note,
-      p.total_monthly_min, p.total_monthly_max, p.state_income_tax_pct, p.property_tax_note,
+      p.total_monthly_min, p.total_monthly_max, p.state_income_tax_pct, localPct, combinedPct, techScore, p.property_tax_note,
       p.fema_nri_rating, p.fema_area_rating, p.fema_county_rating, p.fema_county_score,
       p.fema_total_declarations, p.fema_last_declaration, severity, JSON.stringify(p.hazards),
       p.fema_hazards_note, p.power_grid_operator, p.power_grid_reliability,
       p.t1d_hospital_name, p.t1d_hospital_drive_min, p.t1d_supplies_access,
       p.qa_remote_and_local_jobs, p.spouse_parttime_jobs,
       p.recommended_car_model, p.car_buy_budget_usd, p.car_insurance_monthly_min, p.car_insurance_monthly_max, p.car_notes,
-      p.jewish_israeli_community, p.peace_of_mind_score, p.highlights, p.watchouts,
+      p.jewish_israeli_community, fitScore, p.highlights, p.watchouts,
       p.niche_url, p.zillow_url, p.fema_url
     );
   };
@@ -750,7 +884,9 @@ function seedNicheDb(db, { refresh = false } = {}) {
     total_monthly_min: 5350,
     total_monthly_max: 6300,
     state_income_tax_pct: 3.07,
-    property_tax_note: 'מס הכנסה מדינתי שטוח 3.07% (מהנמוכים בארה״ב למדינות עם מס!); מחוז באטלר עם ארנונה נמוכה משמעותית ממחוז אלגני.',
+    local_income_tax_pct: 1.0,
+    tech_jobs_score: 84,
+    property_tax_note: 'מס משולב 4.07% (3.07% פנסילבניה + 1.0% EIT עירוני/בי״ס); מחוז באטלר עם ארנונה נמוכה משמעותית ממחוז אלגני.',
     fema_nri_rating: 'Relatively Low',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively Low',
@@ -806,8 +942,10 @@ function seedNicheDb(db, { refresh = false } = {}) {
     housing_supply_note: 'היצע מצוין של בתים פרטיים וטאון-האוסים להשכרה וקנייה; שכונות משפחתיות רחבות עם זמינות גבוהה.',
     total_monthly_min: 5400,
     total_monthly_max: 6350,
-    state_income_tax_pct: 3.5,
-    property_tax_note: 'ארנונה ~1.8%–2.0%; עלות מחיה כוללת נמוכה ב-~25%–35% מניו ג׳רזי/קליפורניה.',
+    state_income_tax_pct: 2.75,
+    local_income_tax_pct: 1.12,
+    tech_jobs_score: 85,
+    property_tax_note: 'מס משולב אפקטיבי נמוך! 2.75% שטוח באוהיו (0% על $26,050 ראשונים, HB 96) + 1.12% עירוני Mason.',
     fema_nri_rating: 'Relatively Low',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively Low',
@@ -827,7 +965,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     power_grid_reliability: 'רשת PJM הארצית (לא ERCOT!). אמינות גבוהה בשכונות מייסון עם תשתית תת-קרקעית ברוב הפרויקטים החדשים — שקט נפשי לקירור אינסולין וטעינת פודים.',
     t1d_hospital_name: 'Cincinnati Children\'s Hospital (Liberty Campus & Main)',
     t1d_hospital_drive_min: 15,
-    t1d_supplies_access: 'מדורג בטופ-3 בארה״ב לאנדוקרינולוגיית ילדים! גישה מיידית ל-Omnipod 5 + Dexcom G7 / FreeStyle Libre 3 בכל CVS/Walgreens/Costco; אוהיו אימצה CHIPRA לילדים.',
+    t1d_supplies_access: 'מדורג #2 בכל ארה״ב (2026–2027 U.S. News) לאנדוקרינולוגיית וסוכרת ילדים! גישה מיידית ל-Omnipod 5 + Dexcom G7 / FreeStyle Libre 3 בכל CVS/Walgreens/Costco; אוהיו אימצה CHIPRA לילדים.',
     qa_remote_and_local_jobs: 'עבודה מהבית כ-Senior QA + מעסיקי ענק מקומיים במרחק 15–25 דק׳: Procter & Gamble (P&G), Medpace, Kroger Tech, Cintas ופארקי הייטק במייסון/בלו-אש.',
     spouse_parttime_jobs: 'משרות גמישות של 15–25 שעות/שבוע עם אנגלית בסיסית: גני ילדים יהודיים/JCC בבלו-אש (12 דק׳), סייעת בגן/צהרון, מאפיות כשרות, קמעונאות/Target/Costco, ניהול משק בית או קוסמטיקה.',
     recommended_car_model: 'Toyota RAV4 / Honda CR-V משומשת (2018–2021)',
@@ -838,7 +976,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     jewish_israeli_community: 'קהילה יהודית וישראלית חמה בבלו-אש ומייסון (10–15 דק׳): Mayerson JCC, בתי כנסת, מסעדות וסופר כשר, משפחות הייטק ישראליות.',
     peace_of_mind_score: 95,
     highlights: 'שילוב נדיר של Niche A- בפשיעה ו-A+ בחינוך ציבורי, בית החולים הטוב בארה״ב לסוכרת ילדים, רשת חשמל יציבה, ביטוח רכב זול ושוק QA מקומי חזק.',
-    watchouts: 'נסיעות חורף דורשות צמיגים טובים (שלג מתון); מס הכנסה מדינתי ~3.5% (נמוך, אך לא 0%).',
+    watchouts: 'נסיעות חורף דורשות צמיגים טובים (שלג מתון); מס הכנסה אוהיו 2.75% (0% עד $26,050) + 1.12% מס עירוני Mason.',
     niche_url: 'https://www.niche.com/places-to-live/mason-warren-oh/',
     zillow_url: 'https://www.zillow.com/mason-oh/',
     fema_url: 'https://riskbycounty.com/'
@@ -859,12 +997,14 @@ function seedNicheDb(db, { refresh = false } = {}) {
     niche_col_grade: 'B+',
     rent_3br_min: 2160,
     rent_3br_max: 2550,
-    home_buy_median: 370000,
-    housing_supply_note: 'המחיר החציוני הנמוך ביותר לקנייה ברשימת ה-A+A! שפע בתים פרטיים עם חצר וקהילה רגועה מאוד.',
+    home_buy_median: 335000,
+    housing_supply_note: 'המחיר החציוני הנמוך ביותר לקנייה ברשימת ה-A+A (~$330K–$335K ב-Zillow 2026)! שפע בתים פרטיים עם חצר וקהילה רגועה מאוד.',
     total_monthly_min: 4850,
     total_monthly_max: 5750,
-    state_income_tax_pct: 3.5,
-    property_tax_note: 'מחיר קנייה חציוני ~$370K מאפשר משכנתא נמוכה במיוחד; ארנונה סבירה וביטוח בית זול.',
+    state_income_tax_pct: 2.75,
+    local_income_tax_pct: 1.50,
+    tech_jobs_score: 68,
+    property_tax_note: 'מחיר קנייה חציוני ~$335K מאפשר משכנתא נמוכה במיוחד; מס אוהיו 2.75% (0% עד $26,050) + 1.50% מס עירוני Perrysburg.',
     fema_nri_rating: 'Relatively Low',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively Low',
@@ -894,7 +1034,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     car_notes: 'עלות רכב וביטוח מהזולות בארה״ב (~$90–$125/חודש למקיף).',
     jewish_israeli_community: 'קהילה יהודית חמה ומגובשת בטולדו/סילבניה (Jewish Federation of Greater Toledo, בתי כנסת ו-JCC במרחק 15–20 דק׳).',
     peace_of_mind_score: 92,
-    highlights: 'נקודת הכניסה הקלה והזולה ביותר כלכלית למשפחה עם ציוני Niche A- בפשיעה ו-A בחינוך ציבורי, ומחיר בית חציוני של ~$370K.',
+    highlights: 'נקודת הכניסה הקלה והזולה ביותר כלכלית למשפחה עם ציוני Niche A- בפשיעה ו-A בחינוך ציבורי, ומחיר בית חציוני של ~$335K.',
     watchouts: 'שוק ההייטק המקומי קטן מפיטסבורג/סינסינטי — מתאים בעיקר לעבודה מרחוק ב-QA (עם גיבוי נסיעה ל-Ann Arbor).',
     niche_url: 'https://www.niche.com/places-to-live/perrysburg-wood-oh/',
     zillow_url: 'https://www.zillow.com/perrysburg-oh/',
@@ -921,7 +1061,9 @@ function seedNicheDb(db, { refresh = false } = {}) {
     total_monthly_min: 5000,
     total_monthly_max: 5900,
     state_income_tax_pct: 3.07,
-    property_tax_note: 'מס הכנסה מדינתי 3.07%; ארנונה מעט גבוהה יותר מבאטלר אך מחירי השכירות ההתחלתיים נמוכים במיוחד.',
+    local_income_tax_pct: 1.0,
+    tech_jobs_score: 84,
+    property_tax_note: 'מס משולב 4.07% (3.07% פנסילבניה + 1.0% EIT); ארנונה מעט גבוהה יותר מבאטלר אך מחירי השכירות ההתחלתיים נמוכים במיוחד.',
     fema_nri_rating: 'Relatively Moderate (מחוז: High)',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively High',
@@ -967,18 +1109,20 @@ function seedNicheDb(db, { refresh = false } = {}) {
     county_he: 'מחוז דופין (Dauphin County)',
     metro_he: 'מטרופולין האריסברג (Harrisburg)',
     niche_overall_grade: 'A+',
-    niche_crime_grade: 'A',
+    niche_crime_grade: 'Low (FBI)',
     niche_schools_grade: 'A',
     niche_family_grade: 'A+',
     niche_col_grade: 'B',
     rent_3br_min: 1900,
     rent_3br_max: 2400,
-    home_buy_median: 410000,
-    housing_supply_note: 'שוק דיור יציב ושקט עם טאון-האוסים ובתים פרטיים להשכרה וקנייה; סביבה נקייה ומסודרת.',
+    home_buy_median: 395000,
+    housing_supply_note: 'שוק דיור יציב ושקט עם טאון-האוסים ובתים פרטיים להשכרה וקנייה (~$379K–$404K ב-Zillow 2026); סביבה נקייה ומסודרת.',
     total_monthly_min: 5050,
     total_monthly_max: 6000,
     state_income_tax_pct: 3.07,
-    property_tax_note: 'מס מדינתי 3.07%; יוקר מחיה נוח והוצאות שוטפות נמוכות יחסית לחוף המזרחי.',
+    local_income_tax_pct: 1.0,
+    tech_jobs_score: 74,
+    property_tax_note: 'מס משולב 4.07% (3.07% פנסילבניה + 1.0% Derry Twp EIT); יוקר מחיה נוח והוצאות שוטפות נמוכות יחסית לחוף המזרחי.',
     fema_nri_rating: 'Relatively Moderate',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively Moderate',
@@ -1008,7 +1152,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     car_notes: 'נהיגה רגועה ומרחקים קצרים; ביטוח רכב נמוך יותר מפיטסבורג/פילדלפיה.',
     jewish_israeli_community: 'קהילה יהודית תומכת בהאריסברג הסמוכה (15 דק׳: JCC Harrisburg, בתי כנסת וקהילת דוברי רוסית/אוקראינית).',
     peace_of_mind_score: 91,
-    highlights: 'ציון פשיעה A מלא, בית חולים אוניברסיטאי לילדים בתוך העיירה (5 דק׳), ורשת חשמל PPL מהאמינות במזרח.',
+    highlights: 'פשיעה נמוכה במיוחד (FBI; Niche מגדיר מוגבל-נתונים), בית חולים אוניברסיטאי לילדים בתוך העיירה (5 דק׳), ורשת חשמל PPL מהאמינות במזרח.',
     watchouts: 'מחוז דופין מדורג Relatively Moderate ב-FEMA בגלל הצפות נהר סוסקוהאנה באזורים נמוכים — יש לבחור שכונה גבוהה בהרשי עצמה.',
     niche_url: 'https://www.niche.com/places-to-live/hershey-dauphin-pa/',
     zillow_url: 'https://www.zillow.com/hershey-pa/',
@@ -1030,12 +1174,14 @@ function seedNicheDb(db, { refresh = false } = {}) {
     niche_col_grade: 'B-',
     rent_3br_min: 2130,
     rent_3br_max: 2750,
-    home_buy_median: 485000,
-    housing_supply_note: 'שכונות יוקרתיות ושלוות עם בתים מרווחים; טוב לשכירות משפחתית וקנייה לטווח ארוך.',
+    home_buy_median: 445000,
+    housing_supply_note: 'שכונות יוקרתיות ושלוות עם בתים מרווחים (~$431K–$485K ב-Zillow 2026); טוב לשכירות משפחתית וקנייה לטווח ארוך.',
     total_monthly_min: 5500,
     total_monthly_max: 6550,
     state_income_tax_pct: 3.07,
-    property_tax_note: 'מס מדינתי 3.07%; מחיר קנייה מעט גבוה יותר (~$485K) אך ערך בתים יציב ובתי ספר מהטובים בפנסילבניה.',
+    local_income_tax_pct: 1.3,
+    tech_jobs_score: 85,
+    property_tax_note: 'מס משולב 4.37% (3.07% פנסילבניה + 1.3% Upper St. Clair EIT); בתי ספר מהטובים בפנסילבניה.',
     fema_nri_rating: 'Relatively Moderate (מחוז: High)',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively High',
@@ -1055,7 +1201,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     power_grid_reliability: 'רשת PJM הארצית; תשתיות חשמל מטופחות ואמינות גבוהה לשמירת ציוד סוכרת.',
     t1d_hospital_name: 'UPMC Children\'s Hospital South (Bridgeville) + Main',
     t1d_hospital_drive_min: 10,
-    t1d_supplies_access: '10 דק׳ ממרפאת החוץ UPMC Children\'s South! אספקה סדירה של Omnipod 5, Dexcom ו-Libre בכל בתי המרקחת באזור.',
+    t1d_supplies_access: '10 דק׳ ממרפאת החוץ UPMC Children\'s South! (מדורג #3 בארה״ב ב-2026–2027 U.S. News). אספקה סדירה של Omnipod 5, Dexcom ו-Libre בכל בתי המרקחת באזור.',
     qa_remote_and_local_jobs: 'סמוך למסדרון העסקים I-79 (Ansys, BNY Mellon, UPMC, חברות ביטוח ופינטק) + אידיאלי ל-QA מהבית.',
     spouse_parttime_jobs: 'South Hills JCC ובתי כנסת מקומיים במרחק דקות, חנויות Trader Joe\'s/Whole Foods, גני ילדים ומכוני יופי למשרות של 15–25 שעות.',
     recommended_car_model: 'Honda CR-V / Toyota Highlander משומשת (2018–2020)',
@@ -1066,7 +1212,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     jewish_israeli_community: 'קהילה יהודית מבוססת וחמה ב-South Hills (JCC South Hills, בתי כנסת רפורמיים/קונסרבטיביים/אורתודוקסיים).',
     peace_of_mind_score: 89,
     highlights: 'חינוך A+, פשיעה A-, מרפאת UPMC Children\'s במרחק 10 דק׳, וקהילה יהודית מקומית חזקה בדרום פיטסבורג.',
-    watchouts: 'מחיר קניית בית גבוה יותר (~$485K) מהממוצע של קרנברי/פריסברג.',
+    watchouts: 'מס EIT מקומי מעט גבוה יותר מקרנברי (1.3% לעומת 1.0%); מחיר קניית בית חציוני ~$445K.',
     niche_url: 'https://www.niche.com/places-to-live/upper-st-clair-allegheny-pa/',
     zillow_url: 'https://www.zillow.com/upper-st-clair-pa/',
     fema_url: 'https://riskbycounty.com/'
@@ -1092,7 +1238,9 @@ function seedNicheDb(db, { refresh = false } = {}) {
     total_monthly_min: 5550,
     total_monthly_max: 6600,
     state_income_tax_pct: 4.25,
-    property_tax_note: 'מס מדינתי שטוח 4.25%; קנייה יקרה יחסית, אך שכירות פותחת גישה למחוז החינוך הטוב במישיגן.',
+    local_income_tax_pct: 0,
+    tech_jobs_score: 86,
+    property_tax_note: 'מס מדינתי שטוח 4.25% (0% מס מקומי); קנייה יקרה יחסית, אך שכירות פותחת גישה למחוז החינוך הטוב במישיגן.',
     fema_nri_rating: 'Relatively Moderate',
     fema_area_rating: 'Relatively Low–Moderate',
     fema_county_rating: 'Relatively Moderate',
@@ -1148,8 +1296,10 @@ function seedNicheDb(db, { refresh = false } = {}) {
     housing_supply_note: 'שכירות מפתיעה לטובה ($1,950–$2,250 לבית) אך קניית בית יקרה יותר (~$565K) — מצוין לשכירות בשנים הראשונות.',
     total_monthly_min: 5150,
     total_monthly_max: 6050,
-    state_income_tax_pct: 3.5,
-    property_tax_note: 'אופציה מעולה לשוכרים שמחפשים חינוך A+ ופשיעה A- בלב קהילה יהודית/ישראלית.',
+    state_income_tax_pct: 2.75,
+    local_income_tax_pct: 1.0,
+    tech_jobs_score: 85,
+    property_tax_note: 'מס משולב נמוך! 2.75% שטוח באוהיו (0% עד $26,050) + 1.00% מס עירוני Madeira; אופציה מעולה לשוכרים.',
     fema_nri_rating: 'Relatively Moderate (מחוז: High)',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively High',
@@ -1169,7 +1319,7 @@ function seedNicheDb(db, { refresh = false } = {}) {
     power_grid_reliability: 'רשת PJM הארצית; אמינות עירונית טובה עם גישה מהירה לצוותי שירות.',
     t1d_hospital_name: 'Cincinnati Children\'s Hospital (Main Campus)',
     t1d_hospital_drive_min: 15,
-    t1d_supplies_access: '15 דק׳ מהקמפוס הראשי של Cincinnati Children\'s — מרכז הסוכרת מהמובילים בעולם. גישה מלאה ל-Omnipod 5 / Dexcom / Libre.',
+    t1d_supplies_access: '15 דק׳ מהקמפוס הראשי של Cincinnati Children\'s — מדורג #2 בארה״ב (2026–2027 U.S. News). גישה מלאה ל-Omnipod 5 / Dexcom / Libre.',
     qa_remote_and_local_jobs: '15–20 דק׳ מכל מוקדי ה-QA וההייטק של סינסינטי (P&G, Kroger Tech, Fifth Third, Medpace) + עבודה מהבית.',
     spouse_parttime_jobs: '5 דק׳ מ-Blue Ash ו-Kenwood: עבודה חלקית ב-JCC, עסקים ישראלים/יהודיים, מאפיות, Trader Joe\'s, קניון Kenwood וגני ילדים.',
     recommended_car_model: 'Honda Civic / Toyota Corolla / RAV4 משומשת (2018–2020)',
@@ -1205,8 +1355,10 @@ function seedNicheDb(db, { refresh = false } = {}) {
     housing_supply_note: 'כפר-פרבר היסטורי והליכתי במיוחד; היצע מצומצם יותר של בתים (דורש סבלנות), אך איכות חיים נדירה.',
     total_monthly_min: 5200,
     total_monthly_max: 6150,
-    state_income_tax_pct: 3.5,
-    property_tax_note: 'שכירות סבירה לבית/דופלקס; קניית בית ~$525K.',
+    state_income_tax_pct: 2.75,
+    local_income_tax_pct: 1.25,
+    tech_jobs_score: 83,
+    property_tax_note: 'מס אוהיו 2.75% (0% עד $26,050) + 1.25% מס עירוני Mariemont; שכירות סבירה לבית/דופלקס, קנייה ~$525K.',
     fema_nri_rating: 'Relatively Moderate (מחוז: High)',
     fema_area_rating: 'Relatively Low',
     fema_county_rating: 'Relatively High',
@@ -1262,14 +1414,16 @@ function seedNicheDb(db, { refresh = false } = {}) {
     housing_supply_note: 'עיירה שקטה עם היצע קטן ויוקרתי לקנייה (~$695K), אך דירות וטאון-האוסים זמינים להשכרה החל מ-$2,230.',
     total_monthly_min: 5600,
     total_monthly_max: 6800,
-    state_income_tax_pct: 5.3,
-    property_tax_note: 'מס מדינתי ~5.3% ומחירי קנייה גבוהים (~$695K) — מתאים יותר לשכירות או תקציב גבוה.',
+    state_income_tax_pct: 4.4,
+    local_income_tax_pct: 0,
+    tech_jobs_score: 79,
+    property_tax_note: 'מס מדינתי מדורג ב-WI (3.5% עד $20.1K / 4.4% עד $69.3K / 5.3% עד $443.6K ב-2026, 0% מקומי); מחירי קנייה גבוהים (~$695K).',
     fema_nri_rating: 'Relatively Moderate',
     fema_area_rating: 'Relatively Low–Moderate',
     fema_county_rating: 'Relatively Moderate',
     fema_county_score: 88.9,
     fema_total_declarations: 19,
-    fema_last_declaration: '2025/2026 (DR-4923-WI סופות, טורנדו והצפות)',
+    fema_last_declaration: 'יוני 2026 (DR-4923-WI סופות, טורנדו והצפות באפריל 2026)',
     hazards: {
       hurricane: { count: 0, last: 'ללא', score: 12.0 },
       wildfire: { count: 0, last: 'ללא', score: 28.0 },
@@ -1297,6 +1451,122 @@ function seedNicheDb(db, { refresh = false } = {}) {
     watchouts: 'מחיר קניית בית גבוה מאוד (~$695K) + 19 הכרזות FEMA היסטוריות במחוז (סופות והצפות).',
     niche_url: 'https://www.niche.com/places-to-live/elm-grove-waukesha-wi/',
     zillow_url: 'https://www.zillow.com/elm-grove-wi/',
+    fema_url: 'https://riskbycounty.com/'
+  });
+
+  addPlace({
+    slug: 'merrimack-nh',
+    name_he: 'מרימאק / לונדונדרי, ניו המפשייר',
+    name_en: 'Merrimack / Londonderry, NH',
+    state_code: 'NH',
+    state_he: 'ניו המפשייר',
+    county_he: 'מחוז הילסבורו / רוקינגהם (Hillsborough / Rockingham)',
+    metro_he: 'דרום ניו המפשייר (מסדרון בוסטון–מנצ׳סטר)',
+    niche_overall_grade: 'A',
+    niche_crime_grade: 'A-',
+    niche_schools_grade: 'A- / A',
+    niche_family_grade: 'A',
+    niche_col_grade: 'B-',
+    rent_3br_min: 2400,
+    rent_3br_max: 3200,
+    home_buy_median: 615000,
+    housing_supply_note: 'במרימאק חציון קנייה ~$615K ובלונדונדרי ~$695K (Zillow 2026). היצע השכירות לבתי 3BR מצומצם יותר — כדאי להתחיל לחפש מוקדם.',
+    total_monthly_min: 6100,
+    total_monthly_max: 7400,
+    state_income_tax_pct: 0.0,
+    local_income_tax_pct: 0.0,
+    tech_jobs_score: 90,
+    property_tax_note: '0% מס הכנסה מדינתי ו-0% מס קנייה (Sales Tax)! ממומן ע״י ארנונה גבוהה יותר (~1.8%–2.2% בקניית בית).',
+    fema_nri_rating: 'Relatively Moderate',
+    fema_area_rating: 'Relatively Low',
+    fema_county_rating: 'Relatively Moderate',
+    fema_county_score: 89.8,
+    fema_total_declarations: 12,
+    fema_last_declaration: 'סופות חורף ורוחות אזוריות (ללא הוריקנים ישירים או סמטת טורנדו)',
+    hazards: {
+      hurricane: { count: 1, last: 'אזורי/שאריות', score: 32.0 },
+      wildfire: { count: 0, last: 'ללא', score: 26.0 },
+      tornado: { count: 0, last: 'נדיר מאוד', score: 42.0 },
+      flood: { count: 5, last: 'נהרות מקומיים', score: 78.0 },
+      winter_ice: { count: 6, last: 'Nor\'easters', score: 74.0 },
+      earthquake: { count: 0, last: 'ללא', score: 34.0 },
+    },
+    fema_hazards_note: 'היעד הבטוח ביותר עם 0% מס הכנסה: ללא פגיעת הוריקנים חופיים, ללא שריפות יער וללא סמטת טורנדו (מחוז הילסבורו 89.8, רוקינגהם 85.8). חשיפה עיקרית: שלג חורפי.',
+    power_grid_operator: 'Eversource NH (ISO-NE Grid)',
+    power_grid_reliability: 'רשת ISO-NE האמינה בניו אינגלנד (ללא ERCOT). מומלץ UPS/תחנת כוח קטנה למקרר אינסולין בסופות שלג חורפיות.',
+    t1d_hospital_name: 'Boston Children\'s Hospital (#4) + Dartmouth Health (Manchester/Nashua)',
+    t1d_hospital_drive_min: 18,
+    t1d_supplies_access: '15–20 דק׳ למרפאות אנדוקרינולוגיית ילדים ב-Elliot / Dartmouth Health + ~65 דק׳ דרומה ל-Boston Children\'s (#4 בארה״ב, 2026–2027 U.S. News). ניו המפשייר אימצה CHIPRA לילדים!',
+    qa_remote_and_local_jobs: 'מסדרון הייטק חזק: Fidelity (קמפוס ענק במרימאק), BAE Systems, Oracle, Red Hat (צפון מסצ׳וסטס) + שוק ההייטק של בוסטון.',
+    spouse_parttime_jobs: 'משרות חלקיות גמישות ב-0% מס הכנסה: Merrimack Premium Outlets, Costco/Target, מרכזי קניות ללא מס קנייה (תנועה גבוהה מ-MA), וגני ילדים.',
+    recommended_car_model: 'Subaru Outback / Honda CR-V AWD משומשת (2019–2021)',
+    car_buy_budget_usd: 16500,
+    car_insurance_monthly_min: 110,
+    car_insurance_monthly_max: 145,
+    car_notes: 'ביטוח רכב נמוך בניו המפשייר; הנעה כפולה (AWD) חיונית לשלג החורפי.',
+    jewish_israeli_community: 'קהילות יהודיות פעילות במנצ׳סטר ונשואה (15–20 דק׳) + כשעה נסיעה ממוקד הקהילה הישראלית הענק בצפון-מערב בוסטון.',
+    highlights: '0% מס הכנסה + 0% מס קנייה, ללא הוריקנים/טורנדו, גישה להייטק בוסטון ו-Fidelity במרימאק, ו-Boston Children\'s (#4 בארה״ב).',
+    watchouts: 'חציון קנייה ~$615K–$695K וארנונה גבוהה יותר (~2%); היצע שכירות קטן יחסית וחורף קר.',
+    niche_url: 'https://www.niche.com/places-to-live/merrimack-hillsborough-nh/',
+    zillow_url: 'https://www.zillow.com/merrimack-nh/',
+    fema_url: 'https://riskbycounty.com/'
+  });
+
+  addPlace({
+    slug: 'cary-nc',
+    name_he: 'קארי / אייפקס, צפון קרוליינה',
+    name_en: 'Cary / Apex, NC',
+    state_code: 'NC',
+    state_he: 'צפון קרוליינה',
+    county_he: 'מחוז וייק (Wake County)',
+    metro_he: 'משולש המחקר (Research Triangle / RTP)',
+    niche_overall_grade: 'A+',
+    niche_crime_grade: 'A-',
+    niche_schools_grade: 'A',
+    niche_family_grade: 'A+',
+    niche_col_grade: 'B-',
+    rent_3br_min: 2200,
+    rent_3br_max: 2950,
+    home_buy_median: 605000,
+    housing_supply_note: 'שוק דיור צומח ורחב: טאון-האוסים ובתים פרטיים להשכרה בשכונות חדשות; חציון קנייה ~$590K (Apex) עד ~$610K (Cary).',
+    total_monthly_min: 5900,
+    total_monthly_max: 7100,
+    state_income_tax_pct: 3.99,
+    local_income_tax_pct: 0.0,
+    tech_jobs_score: 98,
+    property_tax_note: '3.99% מס הכנסה שטוח ב-2026 (0% מס מקומי, ניכוי $25,500 לזוג נשוי) + ארנונה נמוכה (~0.7%–0.9% במחוז וייק).',
+    fema_nri_rating: 'Relatively Moderate',
+    fema_area_rating: 'Relatively Low–Moderate',
+    fema_county_rating: 'Relatively Moderate',
+    fema_county_score: 88.5,
+    fema_total_declarations: 14,
+    fema_last_declaration: 'שאריות טרופיות וסופות קיץ פנימיות (ללא פגיעת חוף ישירה)',
+    hazards: {
+      hurricane: { count: 4, last: 'פנים-יבשתי (גשמים)', score: 72.0 },
+      wildfire: { count: 0, last: 'ללא', score: 34.0 },
+      tornado: { count: 2, last: 'מקומי/נקודתי', score: 74.0 },
+      flood: { count: 5, last: 'הצפות נקודתיות', score: 76.0 },
+      winter_ice: { count: 3, last: 'סופת קרח קלה', score: 52.0 },
+      earthquake: { count: 0, last: 'ללא', score: 28.0 },
+    },
+    fema_hazards_note: 'מחוז וייק נמצא ~200 ק״מ מהאוקיינוס — ללא גאות סופה או פגיעת הוריקנים חופיים ישירה; עיקר הסיכון: סופות קיץ חזקות וגשמים.',
+    power_grid_operator: 'Duke Energy Progress (SERC Grid)',
+    power_grid_reliability: 'רשת יציבה ומבוססת של Duke Energy (ללא ERCOT); מומלץ UPS קטן למקרר אינסולין בסופות קיץ.',
+    t1d_hospital_name: 'Duke Children\'s Hospital & Health Center (+ UNC Children\'s)',
+    t1d_hospital_drive_min: 22,
+    t1d_supplies_access: '20–25 דק׳ ל-Duke Children\'s (דורג ארצית באנדוקרינולוגיית ילדים) + מרפאות WakeMed ו-Duke בתוך קארי. צפון קרוליינה אימצה CHIPRA לילדים!',
+    qa_remote_and_local_jobs: 'שוק ההייטק החזק ביותר ברשימה! משולש המחקר (RTP): Apple, Cisco, Red Hat, SAS, Lenovo, Fidelity, NVIDIA, MetLife ו-BioTech.',
+    spouse_parttime_jobs: 'שכונות צומחות עם ביקוש גבוה למשרות גמישות: Costco/Whole Foods/Trader Joe\'s, גני ילדים, בתי קפה ו-Raleigh-Cary JCC.',
+    recommended_car_model: 'Toyota RAV4 / Honda CR-V / Mazda CX-5 משומשת (2019–2021)',
+    car_buy_budget_usd: 15500,
+    car_insurance_monthly_min: 105,
+    car_insurance_monthly_max: 145,
+    car_notes: 'ביטוח רכב נמוך יחסית ואין צורך בחבילות שלג כבד (אקלים מתון).',
+    jewish_israeli_community: 'קהילה ישראלית ויהודית גדולה וצומחת מאוד של משפחות הייטק סביב RTP, Raleigh-Cary JCC ובתי כנסת מקומיים.',
+    highlights: 'שוק ההייטק החזק ביותר (RTP), מס שטוח 3.99% (0% מקומי), ארנונה נמוכה (~0.8%), פשיעה מהנמוכות בארה״ב, ו-Duke Children\'s.',
+    watchouts: 'חציון קנייה ~$590K–$610K (יקר מאוהיו/פנסילבניה); קיץ חם ולח וגשמי שאריות טרופיות לעיתים.',
+    niche_url: 'https://www.niche.com/places-to-live/cary-wake-nc/',
+    zillow_url: 'https://www.zillow.com/cary-nc/',
     fema_url: 'https://riskbycounty.com/'
   });
 }

@@ -24,6 +24,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { estimateHouseholdMonthlyNet } from '../utils/tax2026';
 
 function GradeBadge({ label, grade, accent = 'emerald' }) {
   const colors =
@@ -51,11 +52,12 @@ function PlaceDossierContent({ place, surplus }) {
             <h2 className="text-xl font-bold text-slate-100">{place.name_he}</h2>
             <span className="text-xs text-slate-400">({place.name_en})</span>
             <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              ציון שקט נפשי: {place.peace_of_mind_score}/100
+              ציון התאמה (7 יעדים): {place.peace_of_mind_score}/100
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
             {place.county_he} · {place.metro_he} · מס מדינתי {place.state_income_tax_pct}%
+            {place.local_income_tax_pct > 0 ? ` + מקומי ${place.local_income_tax_pct}% (= ${place.combined_tax_pct}% משולב)` : ' · 0% מס מקומי'}
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
             <GradeBadge label="Niche כללי" grade={place.niche_overall_grade} accent="emerald" />
@@ -323,6 +325,7 @@ export default function NicheDbPage() {
   const [query, setQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('ALL');
   const [femaFilter, setFemaFilter] = useState('ALL');
+  const [taxFilter, setTaxFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('score');
   const [qaSalaryAnnual, setQaSalaryAnnual] = useState(120000);
   const [spouseMonthlyNet, setSpouseMonthlyNet] = useState(1400);
@@ -345,6 +348,9 @@ export default function NicheDbPage() {
     }
     if (femaFilter === 'LOW') {
       list = list.filter((p) => p.fema_nri_rating === 'Relatively Low' || p.fema_nri_rating === 'Very Low');
+    }
+    if (taxFilter === 'LOW') {
+      list = list.filter((p) => (p.combined_tax_pct ?? p.state_income_tax_pct + (p.local_income_tax_pct || 0)) <= 4.1);
     }
     if (query.trim()) {
       const q = query.trim().toLowerCase();
@@ -371,7 +377,7 @@ export default function NicheDbPage() {
     });
 
     return list;
-  }, [data, stateFilter, femaFilter, query, sortBy]);
+  }, [data, stateFilter, femaFilter, taxFilter, query, sortBy]);
 
   const modalIndex = useMemo(
     () => (modalSlug ? filteredPlaces.findIndex((p) => p.slug === modalSlug) : -1),
@@ -402,17 +408,37 @@ export default function NicheDbPage() {
     return <div className="py-16 text-center text-slate-400">טוען מאגר Niche DB...</div>;
   }
 
-  const estimateNetMonthly = (place) => {
-    const effectiveTaxRate = 0.21 + place.state_income_tax_pct / 100;
-    const qaNetMonthly = Math.round((qaSalaryAnnual * (1 - effectiveTaxRate)) / 12);
-    return qaNetMonthly + spouseMonthlyNet;
-  };
+  const getTaxBreakdown = (place) =>
+    estimateHouseholdMonthlyNet({
+      primaryGross: qaSalaryAnnual,
+      spouseMonthlyNet,
+      stateCode: place.state_code,
+      localRatePct: place.local_income_tax_pct || 0,
+      children: 2,
+    });
 
   const getSurplus = (place) => {
-    const netMonthly = estimateNetMonthly(place);
+    const { totalHouseholdMonthlyNet } = getTaxBreakdown(place);
     const avgCost = Math.round((place.total_monthly_min + place.total_monthly_max) / 2);
-    return netMonthly - avgCost;
+    return totalHouseholdMonthlyNet - avgCost;
   };
+
+  const stateNamesHe = {
+    NH: 'ניו המפשייר (NH · 0%)',
+    NC: 'צפון קרוליינה (NC)',
+    PA: 'פנסילבניה (PA)',
+    OH: 'אוהיו (OH)',
+    MI: 'מישיגן (MI)',
+    WI: 'ויסקונסין (WI)',
+  };
+  const availableStates = [...new Set(data.places.map((p) => p.state_code))];
+  const sampleNet = estimateHouseholdMonthlyNet({
+    primaryGross: qaSalaryAnnual,
+    spouseMonthlyNet,
+    stateCode: 'NH',
+    localRatePct: 0,
+    children: 2,
+  });
 
   return (
     <div className="space-y-6">
@@ -443,29 +469,29 @@ export default function NicheDbPage() {
           <div className="bg-slate-800/50 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
             <ShieldCheck size={18} className="text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-bold text-slate-200">פשיעה ובטיחות: A ומעלה</div>
-              <div className="text-[11px] text-slate-400">רק Niche Crime & Safety בדירוג A- / A (ללא B)</div>
+              <div className="text-xs font-bold text-slate-200">פשיעה נמוכה במיוחד</div>
+              <div className="text-[11px] text-slate-400">A- / A ב-Niche (או Low ב-FBI במקומות מוגבלי-נתונים)</div>
             </div>
           </div>
           <div className="bg-slate-800/50 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
             <GraduationCap size={18} className="text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-bold text-slate-200">בתי ספר ציבוריים: A / A+</div>
-              <div className="text-[11px] text-slate-400">חינוך ציבורי חינמי ברמה הגבוהה ביותר</div>
+              <div className="text-xs font-bold text-slate-200">בתי ספר ותיכונים: A- עד A+</div>
+              <div className="text-[11px] text-slate-400">חינוך ציבורי חינמי מהמובילים במדינה</div>
             </div>
           </div>
           <div className="bg-slate-800/50 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
             <Zap size={18} className="text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-bold text-slate-200">FEMA נמוך + חשמל יציב</div>
-              <div className="text-[11px] text-slate-400">0 שריפות, 0 הוריקנים, 0 צונאמי, רשת PJM (לא טקסס)</div>
+              <div className="text-xs font-bold text-slate-200">ללא הוריקני חוף וללא ERCOT</div>
+              <div className="text-[11px] text-slate-400">רשתות PJM / MISO / ISO-NE / SERC בלבד</div>
             </div>
           </div>
           <div className="bg-slate-800/50 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
             <HeartPulse size={18} className="text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-bold text-slate-200">סוכרת סוג 1 + תקציב שפוי</div>
-              <div className="text-[11px] text-slate-400">אנדוקרינולוגיית ילדים ≤15 דק׳ + פודים וסנסורים</div>
+              <div className="text-xs font-bold text-slate-200">סוכרת סוג 1 (T1D) מובילה</div>
+              <div className="text-[11px] text-slate-400">5–25 דק׳ לאנדוקרינולוגיה + גישה למרכזי טופ-4</div>
             </div>
           </div>
         </div>
@@ -496,7 +522,7 @@ export default function NicheDbPage() {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
               >
-                <option value="score">מיון: ציון שקט נפשי (גבוה ← נמוך)</option>
+                <option value="score">מיון: ציון התאמה משוקלל (גבוה ← נמוך)</option>
                 <option value="fema_severity">מיון: חומרת FEMA משולבת (נמוך ← גבוה)</option>
                 <option value="monthly">מיון: עלות חודשית (נמוך ← גבוה)</option>
                 <option value="rent">מיון: שכירות 3 חדרי שינה (נמוך ← גבוה)</option>
@@ -508,10 +534,7 @@ export default function NicheDbPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'ALL', label: 'כל המדינות' },
-              { id: 'OH', label: 'אוהיו (OH)' },
-              { id: 'PA', label: 'פנסילבניה (PA)' },
-              { id: 'MI', label: 'מישיגן (MI)' },
-              { id: 'WI', label: 'ויסקונסין (WI)' },
+              ...availableStates.map((sc) => ({ id: sc, label: stateNamesHe[sc] || sc })),
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -534,6 +557,16 @@ export default function NicheDbPage() {
               }`}
             >
               {femaFilter === 'LOW' ? '✓ FEMA Relatively Low בלבד' : 'סנן: FEMA Relatively Low בלבד'}
+            </button>
+            <button
+              onClick={() => setTaxFilter((prev) => (prev === 'ALL' ? 'LOW' : 'ALL'))}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                taxFilter === 'LOW'
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              {taxFilter === 'LOW' ? '✓ מס נמוך/0% (≤4.1%)' : 'סנן: מס משולב ≤4.1%'}
             </button>
           </div>
         </div>
@@ -570,8 +603,9 @@ export default function NicheDbPage() {
               />
             </div>
           </div>
-          <p className="text-[11px] text-slate-400">
-            * משקף ~15–22 שעות שבועיות גמישות לבת הזוג ($1,200–$1,800/חודש) להשלמת שכירות, מזון ורכב.
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            * חישוב מס אמת 2026 (IRS MFJ + 2 ילדים): ניכוי סטנדרטי $32,200, זיכוי ילדים $4,400, FICA 7.65% ומס מדינתי+מקומי אמיתי (לדוגמה ב-0% מס NH: אפקטיבי פדרלי+FICA הוא{' '}
+            <strong className="text-emerald-300">{sampleNet.effectiveRatePct}%</strong> = נטו ${sampleNet.netMonthly.toLocaleString()}/חודש + הכנסת בת הזוג).
           </p>
         </div>
       </div>
@@ -580,7 +614,9 @@ export default function NicheDbPage() {
       <div className="hidden md:block bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
         <div className="px-4 py-2.5 bg-slate-800/40 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <span>לחץ על כל שורה לפתיחת התיק המלא במודאל</span>
-          <span>מציג {filteredPlaces.length} מתוך {data.places.length} ערים</span>
+          <span>
+            מציג {filteredPlaces.length} מתוך {data.places.length} ערים · ציון התאמה משוקלל (פשיעה 18%, אקלים/חשמל 18%, T1D 16%, חינוך 14%, מסים 12%, דיור 12%, הייטק 10%)
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-right text-sm">
@@ -594,7 +630,7 @@ export default function NicheDbPage() {
                 <th className="py-3 px-3 font-semibold">FEMA (חומרה משולבת)</th>
                 <th className="py-3 px-3 font-semibold">מרכז סוכרת</th>
                 <th className="py-3 px-3 font-semibold">יתרה חודשית משוערת</th>
-                <th className="py-3 px-3 font-semibold">ציון שקט</th>
+                <th className="py-3 px-3 font-semibold">ציון התאמה</th>
                 <th className="py-3 px-3 font-semibold text-center">תיק מלא</th>
               </tr>
             </thead>
@@ -612,7 +648,10 @@ export default function NicheDbPage() {
                   >
                     <td className="py-3 px-4">
                       <div className="font-bold text-slate-100">{p.name_he}</div>
-                      <div className="text-xs text-slate-400">{p.metro_he}</div>
+                      <div className="text-xs text-slate-400">
+                        {p.metro_he} · מס {p.state_income_tax_pct}%
+                        {p.local_income_tax_pct > 0 ? `+${p.local_income_tax_pct}%` : ''}
+                      </div>
                     </td>
                     <td className="py-3 px-3">
                       <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-xs">
@@ -705,7 +744,7 @@ export default function NicheDbPage() {
                 <GradeBadge label="חינוך" grade={p.niche_schools_grade} accent="blue" />
                 <span
                   className={`px-2 py-1 rounded-lg border text-xs font-semibold ${
-                    p.fema_nri_rating === 'Relatively Low'
+                    p.fema_nri_rating === 'Relatively Low' || p.fema_nri_rating === 'Very Low'
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                   }`}

@@ -71,7 +71,7 @@ export default function Layout({ children }) {
         <div className="p-5 border-b border-slate-800 hidden lg:flex items-center justify-between gap-2">
           <div>
             <h1 className="font-bold text-base leading-snug text-slate-100">רילוקיישן ישראל–ארה״ב</h1>
-            <p className="text-xs text-slate-400">מערכת השוואה ותכנון (2023–2026)</p>
+            <p className="text-xs text-slate-400">מעודכן 2026–2027 · נתונים מאומתים</p>
           </div>
           <button
             onClick={toggleTheme}
@@ -116,7 +116,7 @@ export default function Layout({ children }) {
             <span>מחובר ל-SQLite (relocation.db)</span>
           </div>
           <p className="text-[11px] leading-relaxed text-slate-500">
-            כל הנתונים מבוססים על עדויות 2023–2026 ומאגרים רשמיים (USCIS, FEMA, ADL, Zillow, Insulet).
+            נתונים מאומתים לשנות המס 2026–2027 (IRS, DORs, FEMA NRI, U.S. News, Zillow, Niche, KFF, BTL).
           </p>
         </div>
       </aside>

@@ -66,8 +66,17 @@ export default function VisasPage() {
                 : 'bg-slate-800 text-white border-slate-700 hover:bg-slate-700'
             }`}
           >
-            {dualEntry ? 'מצב פעיל: הגשה כפולה (2 טפסים באוקטובר ✓)' : 'לחץ להדמיית הגשה כפולה (פי 2 סיכוי)'}
+            {dualEntry ? 'מצב פעיל: הגשה כפולה (2 טפסים ✓)' : 'לחץ להדמיית הגשה כפולה (פי 2 סיכוי)'}
           </button>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-100 leading-relaxed flex items-start gap-2.5">
+          <ShieldAlert size={18} className="text-amber-300 shrink-0 mt-0.5" />
+          <div>
+            <strong className="text-amber-300">עדכון מדיניות קריטי (2026):</strong>{' '}
+            אוקראינה נותרה זכאית לפי ארץ לידה, אך במהלך 2026 הממשל האמריקאי (DHS/DOS) ביצע השהיות ועיכובי לו״ז משמעותיים בטיפול בתיקי DV-2025/2026/2027 (אגרת רישום $1 + $330 DV + $235 USCIS = $565 לאדם).
+            אל תבנו את הרילוקיישן בלעדית על ההגרלה — שמרו במקביל מסלול ודאי (L-1 / O-1 / E-2 / EB-2 NIW) ועקבו אחרי ההודעות הרשמיות ב-dvprogram.state.gov.
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">

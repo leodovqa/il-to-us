@@ -10,11 +10,12 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { USD_ILS_RATE } from '../utils/tax2026';
 
 export default function PracticalPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [capitalUsd, setCapitalUsd] = useState(151500);
+  const [capitalUsd, setCapitalUsd] = useState(150150);
 
   useEffect(() => {
     api
@@ -71,13 +72,13 @@ export default function PracticalPage() {
               <span>פירוט הוצאות נחיתה והקמה (חודשים 1–3)</span>
             </h2>
             <p className="text-xs text-slate-400">
-              חישוב מבוסס הון של 500,000 ₪ (~$151,500 בשער ~3.30). התאם את ההון העצמי שלך כדי לראות את יתרת הביטחון.
+              חישוב מבוסס הון של 500,000 ₪ (~$150,150 בשער דצמבר 2026: {USD_ILS_RATE} ₪/$). התאם את ההון העצמי שלך כדי לראות את יתרת הביטחון.
             </p>
           </div>
           <div className="bg-slate-800/70 border border-slate-700 rounded-xl p-3 min-w-[260px] space-y-1">
             <div className="flex justify-between text-xs font-bold text-slate-200">
               <span>הון עצמי:</span>
-              <span>${capitalUsd.toLocaleString()} (~₪{Math.round(capitalUsd * 3.3).toLocaleString()})</span>
+              <span>${capitalUsd.toLocaleString()} (~₪{Math.round(capitalUsd * USD_ILS_RATE).toLocaleString()})</span>
             </div>
             <input
               type="range"
@@ -145,10 +146,10 @@ export default function PracticalPage() {
             <span>רכב, DMV וביטוח</span>
           </div>
           <p className="text-slate-300 leading-relaxed">
-            <strong className="text-white">קניית רכב:</strong> ללא Credit Score, ליסינג או מימון גוררים ריביות של <strong className="text-white">14%–21%</strong>. לכן רוכשים רכבים משומשים במזומן דרך CarMax (~$26K–$36K לזוג רכבים).
+            <strong className="text-white">קניית רכב:</strong> ללא Credit Score, ליסינג או מימון גוררים ריביות של <strong className="text-white">14%–21%</strong>. לכן רוכשים רכבים משומשים (2018–2021) במזומן — ~$14K–$18K לרכב אמין אחד (לעבודה מהבית) או ~$28K–$36K לזוג רכבים.
           </p>
           <p className="text-slate-300 leading-relaxed">
-            <strong className="text-white">רישיון נהיגה:</strong> להמיר לרישיון מקומי בהקדם (תיאוריה + טסט מעשי; אף מדינת יעד לא מציעה עברית, אך IN/NJ מאפשרות מתורגמן). מרבית המבטחות הגדולות אינן מכירות בהיעדר תביעות מישראל, אך סוכן עצמאי עשוי להיעזר בו.
+            <strong className="text-white">רישיון נהיגה:</strong> להמיר לרישיון מקומי בהקדם (תיאוריה + טסט מעשי; במרבית מדינות היעד אין מבחן בעברית, אך IN/NJ מאפשרות מתורגמן — בדקו מראש ב-DMV המדינתי). מרבית המבטחות הגדולות אינן מכירות בהיעדר תביעות מישראל, אך סוכן עצמאי עשוי להיעזר בו.
           </p>
         </div>
 
