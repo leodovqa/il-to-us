@@ -16,16 +16,11 @@ services:
     build:
       context: .
       dockerfile: client/Dockerfile
+      target: ${IMOH_DOCKER_MODE:-prod}
     ports:
       - "5178:5178"
     environment:
       - VITE_API_TARGET=http://server:3001
-      - CHOKIDAR_USEPOLLING=true
-    volumes:
-      - ./client/src:/app/client/src
-      - ./client/public:/app/client/public
-      - ./client/index.html:/app/client/index.html
-      - ./client/vite.config.js:/app/client/vite.config.js
     depends_on:
       - server
     restart: unless-stopped
